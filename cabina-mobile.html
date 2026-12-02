@@ -1021,6 +1021,12 @@ if(window.MarinaDockPreview){
   const now=Date.now(),copy=x=>JSON.parse(JSON.stringify(x)),handle={accountId:null,saveKey:"preview-only"};
   let demo={name:"Allenamento",coins:10000,prestige:0,fuel:770,condition:100,port:"rimini",boat:"yacht20",owned:["yacht20"],completed:[],reservations:[],voyages:0,voyageSerial:1,setupComplete:true,trip:{id:"DEMO_DOCKING",voyageId:1,dockingVersion:1,origin:"rimini",dest:"cervia",legs:["rimini","cervia"],legIndex:0,legSeconds:20,sec:20,until:now,progressBase:.97,startedAt:now,lastProgressAt:now,lastFuelAt:now,dockingReady:true,dockingDepth:0,dockingOffset:-8,dockingHeading:12,dockingSurge:0,dockingSway:0,dockingYawRate:0,dockingWind:0,dockingCurrent:0,enginePort:0,engineStarboard:0,bowThruster:0,helmAngle:0,dockingLastAt:now,dockingStartedAt:now,weather:"calm",weatherWear:0,throttleMode:"eco",mission:{id:"DEMO_DOCKING",name:"Allenamento ormeggio",dest:"cervia",boat:"yacht20",reward:0,prestige:0,cost:0,fuel:0}}};
   if(new URLSearchParams(location.search).get("sfida")==="cervia1"){
+    const realContext=window.MarinaLocalSaveContext, player=realContext?.capture();
+    window.cerviaReplayKey=()=>{
+      if(player && realContext.isCurrent(player)) return "cervia_replay_v1_"+player.saveKey;
+      if(!player && !localStorage.getItem("marina_empire_local_context_v1") && !localStorage.getItem("sb-zrdetqvnjmqkfyajxjgp-auth-token")) return "cervia_replay_v1_marina_empire_beta_test_session";
+      return null;
+    };
     Object.assign(demo.trip,{dockingHeading:0,dockingOffset:-5,dockingWind:4,dockingWindSide:1,dockingCurrent:0.3,dockingCurrentSide:-1});
   }
   window.MarinaLocalSaveContext=Object.freeze({capture:()=>handle,select:()=>true,isCurrent:h=>h===handle,readGame:h=>h===handle?copy(demo):null,writeGame:(h,g)=>{if(h!==handle)return false;demo=copy(g);return true},layoutKey:()=>null,readLayout:()=>null,writeLayout:()=>false,resetLayout:()=>false,hasExternalChange:()=>false});
@@ -1239,7 +1245,7 @@ function render(){
     $("thrusterFoam").setAttribute("opacity",thrust?".8":"0");
     $("thrusterFoam").setAttribute("transform",thrust<0?"scale(-1 1)":"scale(1)");
     $("dockWake").setAttribute("transform","translate(0 65) scale(1 "+Math.min(1.6,.45+Math.abs(Number(t.dockingSurge)||0)*.32)+") translate(0 -65)");
-    window.CerviaChallenge?.motion(Number(t.enginePort)||0,Number(t.engineStarboard)||0);
+    window.CerviaChallenge?.motion(Number(t.enginePort)||0,Number(t.engineStarboard)||0,t.dockingElapsedMs,boatX,boatY,dockAngle);
     $("dockHelmAngle").textContent=(helm>0?"+":"")+helm+"°";
     $("dockHelmWheel").style.transform="rotate("+(helm*3)+"deg)";
     const align=Math.max(0,Math.round(100-(Math.abs(off)*1.7+headingError*1.5)));
