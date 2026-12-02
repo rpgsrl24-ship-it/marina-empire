@@ -6,6 +6,8 @@ const CORE=[
  "./missions-mobile.html?v=20261125-missions13",
  "./map-mobile.html?v=20261124-map20",
  "./cabina-mobile.html?v=20261126-cabin48",
+ "./cabina-mobile.html?anteprima=ormeggio&sfida=cervia1",
+ "./cervia-challenge.js",
  "./marina-mobile.html?v=20261123-marina5",
  "./marina-mobile.html?v=20261125-marina6",
  "./marina-mobile.html?v=20261126-marina9",

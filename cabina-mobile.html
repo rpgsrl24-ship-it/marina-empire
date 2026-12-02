@@ -819,11 +819,17 @@ body.navigationMode .actions{display:none!important}body.navigationMode #notice{
 #arrivalNext strong{color:#ffdf9b;font-size:14px}#arrivalNext p{font-size:12px;margin:5px 0}
 #arrivalNext a,#arrivalAccount a{min-height:42px;display:inline-flex;align-items:center}
 #arrivalNext[hidden],#arrivalAccount[hidden]{display:none!important}
+</style><style>
+#cerviaResult{background:linear-gradient(110deg,#0b2936f5,#123d4ecc),url("./hero-yacht.jpg") center/cover;color:#fff;padding:22px;border-radius:14px;text-align:left}
+#cerviaResult h2{font:normal 30px Georgia,serif;margin:8px 0}
+#cerviaResult small{letter-spacing:.14em;color:#eacb91}
+#cerviaResult button,#cerviaResult a,#dockPreviewBanner button{min-height:40px;padding:8px 12px;border:0;border-radius:8px;background:#edd094;color:#102f3a;font-weight:800}
+#cerviaResult a{display:inline-flex;align-items:center}#cerviaResult input{max-width:100%}
 </style></head><body><main class="app">
 <header class="head"><div class="brand"><a href="./mobile-home.html?v=20261111-home6" aria-label="Home">☰</a><strong>⚓ MARINA EMPIRE</strong><a href="./map-mobile.html?v=20261119-map17" aria-label="Mappa">🗺️</a></div><div class="hud"><div><small>🪙 CREDITI</small><b id="coins">—</b></div><div><small>⭐ PRESTIGIO</small><b id="prestige">—</b></div><div><small>⛽ CARBURANTE</small><b id="fuel">—</b></div><div><small>🔧 STATO</small><b id="condition">—</b></div></div></header>
 <div class="dockPreviewBanner" id="dockPreviewBanner" hidden>ALLENAMENTO ORMEGGIO · nessuna modifica alla tua partita · v48</div>
 <a class="dockPreviewEntry" id="dockPreviewEntry" href="./cabina-mobile.html?v=20261126-cabin48&amp;anteprima=ormeggio" hidden>⚓ PROVA ORMEGGIO · senza missione</a>
-<section id="arrival" class="arrival"><b id="arrivalTitle">⚓ ARRIVO COMPLETATO</b><p id="arrivalReward"></p><div id="arrivalNext" hidden><strong>Prima missione completata!</strong>
+<section id="arrival" class="arrival"><b id="arrivalTitle">⚓ ARRIVO COMPLETATO</b><p id="arrivalReward"></p><section id="cerviaResult" hidden><small>MARINA EMPIRE · CERVIA</small><h2>Ormeggio concluso</h2><strong id="cerviaScore"></strong><p id="cerviaMessage" role="status"></p><button id="cerviaShare" type="button" hidden>Batti il mio ormeggio · Condividi</button> <a id="cerviaRetry" href="?anteprima=ormeggio&amp;sfida=cervia1">Riprova a Cervia</a><input id="cerviaLink" aria-label="Link della sfida da copiare" hidden readonly></section><div id="arrivalNext" hidden><a href="./cabina-mobile.html?anteprima=ormeggio&amp;sfida=cervia1">Sfida di Cervia · prova l’ormeggio a tempo →</a><strong>Prima missione completata!</strong>
 <p id="nextContractTerms"></p>
 <button type="button" id="nextContractStart" hidden style="min-height:44px;padding:8px 15px;border-radius:8px;background:#ffda78;color:#17364b;font-weight:800">Accetta e salpa</button>
 <p id="nextContractFeedback" role="status"></p><a href="./marina-mobile.html?v=20261126-marina9#jobs">INCARICHI MARINA LIVE →</a></div><div id="arrivalAcademy" hidden style="margin:8px 0;padding:9px;border:1px solid #c6a467;border-radius:10px"><strong id="arrivalAcademyText">RPG Academy</strong><p style="margin:5px 0"><a href="./academy-mobile.html">VEDI LE PROVE E LE QUALIFICHE →</a></p></div><p id="arrivalAccount" hidden><a href="./account-mobile.html?from=academy">Salva i tuoi progressi: crea un account gratuito →</a></p><a href="./missions-mobile.html?v=20261125-missions13">Scegli una nuova missione →</a></section>
@@ -952,7 +958,7 @@ body.navigationMode .actions{display:none!important}body.navigationMode #notice{
 <g stroke="#ead5a0" stroke-width="1.2" opacity=".85"><path d="M90 78L80 49M120 78L135 49M480 78L465 49M512 78L525 49"/></g>
 <path id="dockGuideLine" d="M300 321Q300 260 300 122" stroke="#f3ffff" stroke-width="2.3" fill="none" stroke-dasharray="7 6" opacity=".85" marker-end="url(#dockArrow)"/>
 <g id="dockYacht" transform="translate(300 386) scale(1.2)" aria-label="Yacht in manovra">
- <g id="dockWake" opacity="0" stroke="#c2f0ef" fill="none" stroke-linecap="round"><path d="M-19 64Q-24 82-40 103M19 64Q24 82 40 103" stroke-width="4" opacity=".5"/><path d="M-13 65Q-10 83-17 106M13 65Q10 83 17 106M0 70V108" stroke-width="2" opacity=".55"/></g>
+ <g id="thrusterFoam" opacity="0" fill="none" stroke="#d8fbff" stroke-width="2.5"><path d="M-11 -46q-15 -6 -31 1m27 6q-17 -2 -23 5"/></g><g id="dockWake" opacity="0" stroke="#c2f0ef" fill="none" stroke-linecap="round"><path d="M-19 64Q-24 82-40 103M19 64Q24 82 40 103" stroke-width="4" opacity=".5"/><path d="M-13 65Q-10 83-17 106M13 65Q10 83 17 106M0 70V108" stroke-width="2" opacity=".55"/></g>
  <use href="#dockHull"/>
 </g>
 </svg>
@@ -1014,9 +1020,12 @@ window.MarinaDockPreview=new URLSearchParams(location.search).get("anteprima")==
 if(window.MarinaDockPreview){
   const now=Date.now(),copy=x=>JSON.parse(JSON.stringify(x)),handle={accountId:null,saveKey:"preview-only"};
   let demo={name:"Allenamento",coins:10000,prestige:0,fuel:770,condition:100,port:"rimini",boat:"yacht20",owned:["yacht20"],completed:[],reservations:[],voyages:0,voyageSerial:1,setupComplete:true,trip:{id:"DEMO_DOCKING",voyageId:1,dockingVersion:1,origin:"rimini",dest:"cervia",legs:["rimini","cervia"],legIndex:0,legSeconds:20,sec:20,until:now,progressBase:.97,startedAt:now,lastProgressAt:now,lastFuelAt:now,dockingReady:true,dockingDepth:0,dockingOffset:-8,dockingHeading:12,dockingSurge:0,dockingSway:0,dockingYawRate:0,dockingWind:0,dockingCurrent:0,enginePort:0,engineStarboard:0,bowThruster:0,helmAngle:0,dockingLastAt:now,dockingStartedAt:now,weather:"calm",weatherWear:0,throttleMode:"eco",mission:{id:"DEMO_DOCKING",name:"Allenamento ormeggio",dest:"cervia",boat:"yacht20",reward:0,prestige:0,cost:0,fuel:0}}};
+  if(new URLSearchParams(location.search).get("sfida")==="cervia1"){
+    Object.assign(demo.trip,{dockingHeading:0,dockingOffset:-5,dockingWind:4,dockingWindSide:1,dockingCurrent:0.3,dockingCurrentSide:-1});
+  }
   window.MarinaLocalSaveContext=Object.freeze({capture:()=>handle,select:()=>true,isCurrent:h=>h===handle,readGame:h=>h===handle?copy(demo):null,writeGame:(h,g)=>{if(h!==handle)return false;demo=copy(g);return true},layoutKey:()=>null,readLayout:()=>null,writeLayout:()=>false,resetLayout:()=>false,hasExternalChange:()=>false});
 }
-</script><script src="./mobile-map-lite-v2.js?v=20261126-engine28"></script><script src="./mobile-marina-lite-v1.js?v=20261123-marinalite3"></script><script>if(!window.MarinaDockPreview){const tracker=document.createElement("script");tracker.src="./player-tracker-v2.js?v=20261126-tracker5";document.head.appendChild(tracker);}</script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</script><script src="./cervia-challenge.js"></script><script src="./mobile-map-lite-v2.js?v=20261126-engine28"></script><script src="./mobile-marina-lite-v1.js?v=20261123-marinalite3"></script><script>if(!window.MarinaDockPreview){const tracker=document.createElement("script");tracker.src="./player-tracker-v2.js?v=20261126-tracker5";document.head.appendChild(tracker);}</script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id),fmt=n=>Math.max(0,Math.round(Number(n)||0)).toLocaleString("it-IT");
@@ -1226,6 +1235,11 @@ function render(){
     $("dockGuideLine").setAttribute("d","M"+boatX+" "+guideY+" Q"+boatX+" "+Math.max(110,guideY-48)+" 300 102");
     $("dockGuideLine").setAttribute("opacity",depth>=70?".25":".85");
     $("dockWake").setAttribute("opacity",String(Math.min(.85,Math.abs(Number(t.dockingSurge)||0)*.18+(t.dockingAssist&&depth<84?.38:0))));
+    const thrust=Number(t.bowThruster)||0;
+    $("thrusterFoam").setAttribute("opacity",thrust?".8":"0");
+    $("thrusterFoam").setAttribute("transform",thrust<0?"scale(-1 1)":"scale(1)");
+    $("dockWake").setAttribute("transform","translate(0 65) scale(1 "+Math.min(1.6,.45+Math.abs(Number(t.dockingSurge)||0)*.32)+") translate(0 -65)");
+    window.CerviaChallenge?.motion(Number(t.enginePort)||0,Number(t.engineStarboard)||0);
     $("dockHelmAngle").textContent=(helm>0?"+":"")+helm+"°";
     $("dockHelmWheel").style.transform="rotate("+(helm*3)+"deg)";
     const align=Math.max(0,Math.round(100-(Math.abs(off)*1.7+headingError*1.5)));
@@ -1404,8 +1418,9 @@ $("dockSternMode").onclick=()=>refreshDocking(window.MarinaEmpireMapLite?.setDoc
 $("dockRotateLeft").onclick=()=>refreshDocking(window.MarinaEmpireMapLite?.rotateDock90?.(-1));
 $("dockRotateRight").onclick=()=>refreshDocking(window.MarinaEmpireMapLite?.rotateDock90?.(1));
 $("dockNow").onclick=()=>{
+ const attempt=window.CerviaChallenge && window.MarinaEmpireMapLite.snapshot().trip;
  const result=window.MarinaEmpireMapLite?.completeDocking?.();
- if(result?.ok){note("Ormeggio "+result.grade.toLowerCase()+" · bonus +"+fmt(result.bonus)+" crediti e +"+fmt(result.prestige)+" prestigio.");render();if(!window.MarinaDockPreview&&$("arrival").classList.contains("show"))$("arrival").scrollIntoView({block:"start",behavior:"auto"});}
+ if(result?.ok){note("Ormeggio "+result.grade.toLowerCase()+" · bonus +"+fmt(result.bonus)+" crediti e +"+fmt(result.prestige)+" prestigio.");render();if(attempt)window.CerviaChallenge.finish(attempt,window.MarinaEmpireMapLite.snapshot().state.lastArrival);if(!window.MarinaDockPreview&&$("arrival").classList.contains("show"))$("arrival").scrollIntoView({block:"start",behavior:"auto"});}
  else refreshDocking(result);
 };
 function fitRoute(){if(!map)return;if(routeBounds)map.fitBounds(routeBounds,{animate:false,maxZoom:13});else if(lastPosition)map.setView(lastPosition,12,{animate:false});followEnabled=false;syncFollow()}
