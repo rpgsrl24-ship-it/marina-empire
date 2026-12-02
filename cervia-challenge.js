@@ -40,6 +40,77 @@
   };
   document.addEventListener("visibilitychange",()=>{ if (document.hidden) stopSound(); });
   window.addEventListener("pagehide",stopSound);
+  const track = [];
+  let interval = 400;
+  function readBest(key) {
+    if (!key) return null;
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw || raw.length > 80000) return null;
+      const best = JSON.parse(raw);
+      if (!Array.isArray(best.score) || !parseScore(best.score.join("-")) ||
+          !Array.isArray(best.track) || best.track.length < 2 || best.track.length > 1200) return null;
+      if (!best.track.every((point,i) => Array.isArray(point) && point.length === 4 &&
+          point.every(Number.isSafeInteger) && point[0] >= 0 &&
+          (!i || point[0] > best.track[i-1][0]))) return null;
+      return best;
+    } catch { return null; }
+  }
+  function replayKey() {
+    try { return window.cerviaReplayKey?.(); } catch { return null; }
+  }
+  const key = replayKey();
+  const best = readBest(key);
+  let ghost, cursor = 0;
+  if (best) {
+    const yacht = byId("dockYacht");
+    ghost = document.createElementNS(yacht.namespaceURI,"use");
+    ghost.setAttribute("href","#dockHull");
+    ghost.setAttribute("opacity",".34");
+    ghost.setAttribute("pointer-events","none");
+    ghost.setAttribute("aria-hidden","true");
+    yacht.before(ghost);
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.textContent = "Fantasma del record";
+    toggle.setAttribute("aria-pressed","true");
+    toggle.onclick = () => {
+      const show = toggle.getAttribute("aria-pressed") !== "true";
+      toggle.setAttribute("aria-pressed",String(show));
+      ghost.style.display = show ? "" : "none";
+    };
+    banner.append(document.createElement("br"),toggle," " + summary(best.score));
+  }
+  function sample(ms,x,y,angle) {
+    if (![ms,x,y,angle].every(Number.isFinite) || ms < 0) return;
+    if (!track.length || ms-track[track.length-1][0] >= interval) {
+      if (track.length >= 1200) {
+        const retained = track.filter((_,i) => i % 2 === 0);
+        track.splice(0,track.length,...retained);
+        interval *= 2;
+      }
+      track.push([ms,x,y,angle].map(Math.round));
+    }
+    if (!ghost) return;
+    const points = best.track;
+    while (cursor+1 < points.length && points[cursor+1][0] <= ms) cursor++;
+    const a = points[cursor], b = points[cursor+1] || a;
+    const f = Math.max(0,Math.min(1,(ms-a[0])/(b[0]-a[0] || 1)));
+    const lerp = i => a[i]+f*(b[i]-a[i]);
+    ghost.setAttribute("transform","translate("+lerp(1)+" "+lerp(2)+") rotate("+lerp(3)+") scale(1.2)");
+  }
+  function saveBest(score) {
+    if (!key || key !== replayKey() || track.length < 2) return false;
+    try {
+      const previous = readBest(key);
+      if (previous) {
+        const i = score.findIndex((v,i) => v !== previous.score[i]);
+        if (i < 0 || score[i] >= previous.score[i]) return false;
+      }
+      localStorage.setItem(key,JSON.stringify({score,track}));
+      return true;
+    } catch { return false; }
+  }
   let shareUrl = "";
   byId("cerviaRetry").href = location.href;
   byId("dockPreviewEntry").href = location.href;
@@ -53,7 +124,8 @@
     catch { const field=byId("cerviaLink"); field.hidden=false; field.value=shareUrl; field.select(); }
   };
   window.CerviaChallenge = {
-    motion(port,starboard) {
+    motion(port,starboard,ms,x,y,angle) {
+      sample(ms,x,y,angle);
       if (motor && context) motor.frequency.setTargetAtTime(49+16*(Math.abs(port)+Math.abs(starboard)),context.currentTime,0.2);
     },
     finish(trip,arrival) {
@@ -68,6 +140,7 @@
         const first=score.findIndex((value,i)=>value!==invited[i]);
         message=first===-1?"Pareggio!":score[first]<invited[first]?"Hai battuto il risultato dell’invito!":"Il risultato dell’invito resiste. Riprova!";
       }
+      if (comparable && saveBest(score)) message+=" Nuovo record su questo dispositivo! Riprova per affiancare il tuo fantasma.";
       byId("cerviaMessage").textContent=message;
       if (comparable) {base.searchParams.set("record",score.join("-"));shareUrl=base.href;}
       byId("cerviaShare").hidden=!comparable;
