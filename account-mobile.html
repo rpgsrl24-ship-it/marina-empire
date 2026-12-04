@@ -56,7 +56,7 @@ async function reconcileCloud(created=false){
 }
 async function refresh(){
  try{
-  const {data,error}=await client.auth.getUser();if(error)throw error;
+  const {data,error}=await client.auth.getUser();if(error && error.name!=="AuthSessionMissingError")throw error;
   const u=data?.user;
   if(u){
    const attached=attachLocalAccount(u);
