@@ -28,10 +28,13 @@ jobs:
           image='system-images;android-35;google_apis_playstore;x86_64'
           sdkmanager "$image" emulator platform-tools
           sudo setfacl -m "u:$(id -un):rw" /dev/kvm
-          export ANDROID_USER_HOME="$RUNNER_TEMP/marina-android"
+          export ANDROID_USER_HOME="$HOME/.android"
           export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
           mkdir -p "$ANDROID_AVD_HOME"
           echo no | avdmanager create avd --name marina --package "$image"
+          if [[ ! -s "$ANDROID_USER_HOME/adbkey" ]]; then adb keygen "$ANDROID_USER_HOME/adbkey"; fi
+          export ADB_VENDOR_KEYS="$ANDROID_USER_HOME/adbkey"
+          adb start-server
           emulator -list-avds | grep -Fx marina
           emulator -avd marina -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect >emulator.log 2>&1 &
           timeout 300 adb wait-for-device
