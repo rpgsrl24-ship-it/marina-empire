@@ -17,8 +17,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js"></script>
 <script src="./local-save-context.js"></script><script src="./player-tracker-v2.js?v=20261126-tracker5"></script><script src="./cloud-sync-modern.js?v=20261111-cloud1"></script><script src="./pwa-install.js?v=20261111-pwa1"></script>
 <script>
-const URL="https://zrdetqvnjmqkfyajxjgp.supabase.co",KEY="sb_publishable_WwvgUezd01X1Irx-bSaM1A_6BYedCzw";
-const client=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const supabaseProjectUrl="https://zrdetqvnjmqkfyajxjgp.supabase.co",KEY="sb_publishable_WwvgUezd01X1Irx-bSaM1A_6BYedCzw";
+const client=window.supabase.createClient(supabaseProjectUrl,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let busy=false;window.MarinaEmpirePlayerTracker?.stage?.("registration_opened");
 const setBusy=v=>{busy=v;login.disabled=register.disabled=reset.disabled=v};
 function msg(t,kind=""){accountStatus.textContent=t;accountStatus.className="status"+(kind?" "+kind:"")}
@@ -74,7 +74,7 @@ async function refresh(){
 }
 async function run(fn){
  if(busy)return;setBusy(true);
- try{await fn()}catch(e){msg(e?.message||"Operazione non riuscita","bad")}finally{setBusy(false);refresh()}
+ try{await fn()}catch(e){msg(e?.message||"Operazione non riuscita","bad")}finally{setBusy(false)}
 }
 login.onclick=()=>run(async()=>{const e=email.value.trim(),p=password.value;if(!e||!p)throw new Error("Inserisci email e password");const r=await client.auth.signInWithPassword({email:e,password:p});if(r.error)throw r.error;password.value="";msg("Accesso completato","good")});
 register.onclick=()=>run(async()=>{const e=email.value.trim(),p=password.value;if(!e||p.length<8)throw new Error("Inserisci email valida e password di almeno 8 caratteri");const r=await client.auth.signUp({email:e,password:p,options:{emailRedirectTo:location.origin+location.pathname}});if(r.error)throw r.error;password.value="";window.MarinaEmpirePlayerTracker?.stage?.("registration_submitted");msg("Registrazione inviata. Controlla la conferma email.","good")});
