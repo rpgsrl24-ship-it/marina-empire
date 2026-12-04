@@ -12,11 +12,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - name: Download the debug APK from the original release build
+      - name: Download the debug APK from the corrected 1.0.1 build
         uses: actions/download-artifact@v4
         with:
           name: marina-empire-debug-apk
-          run-id: 42010163285
+          run-id: 47334407915
           github-token: ${{ github.token }}
           path: apk
       - name: Boot Android and trace application startup
