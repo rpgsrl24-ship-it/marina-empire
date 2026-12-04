@@ -1,0 +1,55 @@
+name: Diagnose Marina Empire Android launch
+on:
+  push:
+    branches: [diagnosi/avvio-android-1-0-0]
+    paths: [.github/workflows/diagnose-android-launch.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  launch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Download the debug APK from the original release build
+        uses: actions/download-artifact@v4
+        with:
+          name: marina-empire-debug-apk
+          run-id: 42010163285
+          github-token: ${{ github.token }}
+          path: apk
+      - name: Boot Android and trace application startup
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk="$ANDROID_HOME"
+          export PATH="$sdk/platform-tools:$sdk/emulator:$sdk/cmdline-tools/latest/bin:$PATH"
+          image='system-images;android-35;google_apis_playstore;x86_64'
+          sdkmanager "$image" emulator platform-tools
+          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          echo no | avdmanager create avd --name marina --package "$image"
+          emulator -avd marina -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect >emulator.log 2>&1 &
+          timeout 300 adb wait-for-device
+          for i in {1..120}; do
+            if [[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" == 1 ]]; then break; fi
+            sleep 3
+          done
+          [[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" == 1 ]]
+          adb shell input keyevent KEYCODE_WAKEUP
+          adb shell wm dismiss-keyguard
+          adb install apk/app-debug.apk
+          adb logcat -c
+          adb shell am start -W -n com.rpgyacht.marinaempire/com.google.androidbrowserhelper.trusted.LauncherActivity
+          sleep 12
+          adb logcat -b crash -d > android-crash.txt
+          cat android-crash.txt
+          adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' || true
+          if grep -Fq 'Process: com.rpgyacht.marinaempire,' android-crash.txt; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-startup-diagnostics
+          path: |
+            android-crash.txt
+            emulator.log
