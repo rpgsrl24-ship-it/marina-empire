@@ -441,8 +441,14 @@ function setDockOrientation(mode){
  if(!["bow","stern"].includes(mode))return{ok:false,message:"Orientamento non valido"};
  const t=read()?.trip;if(!t?.dockingReady)return{ok:false,message:"Ormeggio non disponibile"};
  if((Number(t.dockingDepth)||0)>DOCK_TURN_DEPTH&&dockOrientation(t)!==mode)return{ok:false,message:"Esci dal posto barca prima di cambiare orientamento"};
- const ok=mutate(g=>{if(g.trip?.dockingReady)g.trip.dockingOrientation=mode;});
- return ok?{ok:true,mode,message:mode==="bow"?"Ormeggio di prua selezionato":"Ormeggio di poppa selezionato: ruota la barca e usa la retromarcia"}:{ok:false,message:"Orientamento non salvato"};
+ const ok=mutate(g=>{
+   const trip=g.trip;
+   if(!trip?.dockingReady||dockOrientation(trip)===mode)return;
+   stopDockMotion(trip);
+   trip.dockingOrientation=mode;
+   trip.dockingTurnTarget=trip.dockingAssist?null:dockTarget(trip);
+ });
+ return ok?{ok:true,mode,message:mode==="bow"?"Ormeggio di prua selezionato":"Poppa selezionata: attendi l’allineamento, poi metti entrambi i motori INDIETRO"}:{ok:false,message:"Orientamento non salvato"};
 }
 function rotateDock90(direction){
  const t=read()?.trip;if(!t?.dockingReady)return{ok:false,message:"Ormeggio non disponibile"};
