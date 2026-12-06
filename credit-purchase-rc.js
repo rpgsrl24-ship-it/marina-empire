@@ -1,5 +1,6 @@
 (function(){
 "use strict";
+const playEdition = location.pathname.startsWith("/marina-empire/play/");
 const CONFIG={
   enabled:true,
   directCheckoutReady:true,
@@ -46,7 +47,7 @@ function setStatus(message,isError=false){
   el.dataset.error=isError?"1":"0";
 }
 async function startCheckout(productId){
-  if(busy||!CONFIG.packages.some(p=>p.productId===Number(productId)))return;
+  if(playEdition||busy||!CONFIG.packages.some(p=>p.productId===Number(productId)))return;
   if(!CONFIG.enabled){setStatus("Acquisti in attivazione finale. Nessun addebito viene avviato.",true);return;}
   busy=true;document.querySelectorAll("[data-me-credit-product]").forEach(b=>b.disabled=true);
   let navigating=false;
@@ -68,7 +69,7 @@ async function startCheckout(productId){
 }
 async function syncButtons(){
   const buttons=[...document.querySelectorAll("[data-me-credit-product]")];
-  if(!buttons.length)return;
+  if(!buttons.length&&!playEdition)return;
   let user=null;
   try{user=await currentUser()}catch{}
   buttons.forEach(btn=>{
@@ -83,6 +84,8 @@ async function syncButtons(){
     :"Accedi o registrati prima dell'acquisto: così i crediti vengono accreditati direttamente al tuo account.";
   try{
     const balance=await walletBalance();
+    const claimButton=document.getElementById("claimPlayCredits");
+    if(claimButton)claimButton.hidden=!(balance>0);
     const balanceEl=document.getElementById("meCreditWalletSummary");
     if(balanceEl)balanceEl.textContent=balance===null
       ?"Saldo crediti acquistati: accedi per visualizzarlo."
@@ -95,6 +98,17 @@ function bind(){
     btn.dataset.meBound="1";
     btn.addEventListener("click",()=>startCheckout(Number(btn.dataset.meCreditProduct)));
   });
+  const claimButton=document.getElementById("claimPlayCredits");
+  if(playEdition && claimButton){
+    claimButton.addEventListener("click",async()=>{
+      claimButton.disabled=true;
+      try{
+        const applied=await window.meClaimPurchasedCreditsAfterReturn(true);
+        setStatus(applied?"Crediti aggiornati.":"Nessun accredito applicato. Controlla la sincronizzazione della partita.");
+        await syncButtons();
+      }finally{claimButton.disabled=false;}
+    });
+  }
   const url=new URL(window.location.href);
   if(url.searchParams.get("credit_purchase")==="success"){
     setStatus("Ordine ricevuto. Sto verificando l'accredito automatico nella partita.");

@@ -29,6 +29,7 @@ jobs:
         run: |
           node tests/account-ui.test.cjs
           node tests/credit-release-gate.test.cjs
+          node tests/play-credit-edition.test.cjs
           node tests/local-assets.test.cjs
           node tests/marina-services.test.cjs
           node tests/marina-property-economy.test.cjs
@@ -97,6 +98,8 @@ jobs:
             filter: source => !excluded.has(path.basename(source))
           });
           NODE
+      - name: Prepare the Google Play edition
+        run: node scripts/build-play-edition.cjs "$RUNNER_TEMP/marina-empire-site"
       - name: Upload site
         uses: actions/upload-pages-artifact@v4
         with:

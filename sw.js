@@ -1,4 +1,6 @@
-const CACHE="marina-empire-v20261128-releasecandidate1";
+const PLAY_SCOPE = self.registration.scope.endsWith("/play/");
+const PREFIX = PLAY_SCOPE ? "marina-empire-play-v" : "marina-empire-v";
+const CACHE = PLAY_SCOPE ? "marina-empire-play-v20261206" : "marina-empire-v20261128-releasecandidate1";
 const CORE=[
  "./",
  "./index.html",
@@ -47,7 +49,7 @@ self.addEventListener("install",event=>{
 });
 
 self.addEventListener("activate",event=>{
- event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));
+ event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(PREFIX)&&k!==CACHE).map(k=>caches.delete(k)))));
  self.clients.claim();
 });
 
@@ -56,6 +58,7 @@ self.addEventListener("fetch",event=>{
  if(req.method!=="GET")return;
  const url=new URL(req.url);
  if(url.origin!==self.location.origin)return;
+ if(!PLAY_SCOPE && url.pathname.startsWith("/marina-empire/play/"))return;
 
  if(req.mode==="navigate"){
   event.respondWith(
