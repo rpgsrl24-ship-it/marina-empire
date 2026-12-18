@@ -61,6 +61,7 @@ html,body{background:#e8eff0;color:#142e38}
 #academyTitle{margin:6px 0 9px;font:normal clamp(28px,4.2vw,44px)/1.07 Georgia,serif;letter-spacing:-.035em;text-wrap:balance}
 #academyText{font-size:14px;line-height:1.55;color:#e3efed;margin:0 0 14px}
 #academyStart{background:#f3cd86;border:0;border-radius:8px;min-height:44px;padding:10px 18px;font:800 13px system-ui;color:#172e32;cursor:pointer}
+#academyPractice{display:inline-flex;align-items:center;min-height:44px;margin-left:10px;color:#e3efed;font-size:12px;font-weight:700;text-underline-offset:3px}#academyPractice[hidden]{display:none}
 #academyStart:disabled{opacity:.64}#academyFeedback{font-size:12px;color:#ccdedf;line-height:1.45;margin:8px 0 0}#academyFeedback:empty{display:none}
 #academyService{color:#fff;padding:6px}#academyService:not([hidden]){display:inline-block}
 .ticker{background:#123d47;border:0;box-shadow:none}.ticker:before{background:#10414b;color:#e3f2e7}
@@ -71,7 +72,7 @@ html,body{background:#e8eff0;color:#142e38}
 .bottom{max-width:620px;border-color:#48747b;background:#10333cf7}.bottom a{font-size:9px}.bottom .on{background:#26746f;border-color:#76a9a0}
 .admin-link{display:block;width:fit-content;margin:6px auto 90px;color:#52666c;font:12px system-ui}
 @media(min-width:700px){#academyWelcome:not([hidden]){grid-template-columns:1fr 1fr}.briefing-copy{grid-column:1;grid-row:1;align-self:center}#academyWelcome::before{grid-column:2;grid-row:1;min-height:240px}.page{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;align-content:start}.page>*{grid-column:1/-1}.page>.alert,.page>.rankProgress,.page>#academyProgressCard,.page>.retention,.page>.weeklyDock{grid-column:auto}.scene{background-position:center 55%}}
-@media(max-width:699px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.bottom a{font-size:8px}.briefing-copy{padding-top:12px}}
+@media(max-width:699px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.bottom a{font-size:8px}.briefing-copy{padding-top:16px;grid-row:1}#academyWelcome::before{grid-row:2;min-height:110px}}
 @media(prefers-reduced-motion:reduce){.track,.dot{animation:none}}
 </style>
 </head><body><main class="page">
@@ -82,7 +83,7 @@ html,body{background:#e8eff0;color:#142e38}
 <a href="./marina-mobile.html?v=20261126-marina9"><span>⛽ CARBURANTE</span><b id="fuel">100%</b></a>
 <a class="ok" href="./marina-mobile.html?v=20261126-marina9"><span>🔧 STATO</span><b id="condition">100%</b></a>
 </div>
-<section id="academyWelcome" hidden><div class="briefing-copy"><small id="briefingLabel">RPG ACADEMY · INIZIA QUI</small><h2 id="academyTitle">La tua prima missione</h2><p id="academyText">Rimini → Cervia. Nessun costo di partenza. +500 crediti, +50 prestigio e premi di ormeggio.</p><button id="academyStart" type="button">INIZIA A NAVIGARE →</button><a id="academyService" hidden href="./marina-mobile.html?v=20261126-marina9">Apri i servizi in marina</a><p id="academyFeedback" role="status"></p></div></section><section id="saveWelcome" hidden style="margin:8px 0;padding:12px;border:1px solid #99c3d9;border-radius:14px;background:#fff;color:#164764"><strong>Salva il tuo impero</strong><p style="margin:5px 0;font-size:12px">Crea un account gratuito per sincronizzare la partita e partecipare alla Coppa Ormeggio. Puoi continuare anche come ospite.</p><a href="./account-mobile.html?from=academy" style="display:block;text-align:center;padding:10px;background:#075b8f;color:#fff;border-radius:9px;text-decoration:none;font-weight:800">CREA ACCOUNT GRATUITO</a></section><div class="ticker"><div class="track" id="track"><span>⚓ Riva 56 · <b>↓ IN ARRIVO</b></span><span>•</span><span>⚓ Blue Runner · <b class="move">↻ IN MANOVRA</b></span><span>•</span><span>⚓ Adriatica · <b class="out">↑ IN USCITA</b></span><span>⚓ Riva 56 · <b>↓ IN ARRIVO</b></span><span>•</span><span>⚓ Blue Runner · <b class="move">↻ IN MANOVRA</b></span><span>•</span><span>⚓ Adriatica · <b class="out">↑ IN USCITA</b></span></div></div>
+<section id="academyWelcome" hidden><div class="briefing-copy"><small id="briefingLabel">RPG ACADEMY · INIZIA QUI</small><h2 id="academyTitle">La tua prima missione: Rimini → Cervia</h2><p id="academyText">Sali a bordo, segui la rotta e prova a ormeggiare. Giochi gratis e senza account.</p><button id="academyStart" type="button">GIOCA GRATIS →</button><a id="academyPractice" hidden href="./cabina-mobile.html?anteprima=ormeggio&amp;sfida=cervia1">Prova solo l’ormeggio a Cervia</a><a id="academyService" hidden href="./marina-mobile.html?v=20261126-marina9">Apri i servizi in marina</a><p id="academyFeedback" role="status"></p></div></section><section id="saveWelcome" hidden style="margin:8px 0;padding:12px;border:1px solid #99c3d9;border-radius:14px;background:#fff;color:#164764"><strong>Salva il tuo impero</strong><p style="margin:5px 0;font-size:12px">Crea un account gratuito per sincronizzare la partita e partecipare alla Coppa Ormeggio. Puoi continuare anche come ospite.</p><a href="./account-mobile.html?from=academy" style="display:block;text-align:center;padding:10px;background:#075b8f;color:#fff;border-radius:9px;text-decoration:none;font-weight:800">CREA ACCOUNT GRATUITO</a></section><div class="ticker"><div class="track" id="track"><span>⚓ Riva 56 · <b>↓ IN ARRIVO</b></span><span>•</span><span>⚓ Blue Runner · <b class="move">↻ IN MANOVRA</b></span><span>•</span><span>⚓ Adriatica · <b class="out">↑ IN USCITA</b></span><span>⚓ Riva 56 · <b>↓ IN ARRIVO</b></span><span>•</span><span>⚓ Blue Runner · <b class="move">↻ IN MANOVRA</b></span><span>•</span><span>⚓ Adriatica · <b class="out">↑ IN USCITA</b></span></div></div>
 <section class="live"><a class="scene" href="./marina-mobile.html?v=20261126-marina9"><div class="livehead"><div class="badge"><i class="dot"></i>MARINA LIVE</div><div class="day">☀️ GIORNO</div></div></a><div class="livefoot"><div><small>TRAFFICO ATTIVO</small><strong id="homeMarinaStatus">Rimini · altre imbarcazioni · arrivi e partenze</strong></div><a href="./marina-mobile.html?v=20261126-marina9">APRI ›</a></div></section>
 <section class="alert" id="worldCard"><div class="ico" id="worldIcon">🌍</div><div><small>EVENTO MONDO · SIMULAZIONE</small><strong id="worldTitle">Evento del giorno</strong><span id="worldText">Scopri gli incarichi con bonus.</span></div><a href="./evento-mondo.html" aria-label="Apri evento del mondo">›</a></section>
 <section class="alert em" id="emergencyCard"><div class="ico">🚨</div><div><small>SOCCORSO VHF</small><strong id="emergencyTitle">Incarichi di assistenza</strong><span id="emergencyText">Verifica i requisiti delle missioni di soccorso.</span></div><a id="emergencyLink" href="./missions-mobile.html?v=20261125-missions13&amp;tipo=special" aria-label="Apri missioni di soccorso">›</a></section>
@@ -97,7 +98,7 @@ html,body{background:#e8eff0;color:#142e38}
 <a class="tile" href="./marina-mobile.html?v=20261126-marina9"><img src="./anteprima/assets/render-2026/marine.jpg" alt=""><span class="i">⚓</span><span class="l">LA TUA MARINA</span></a>
 <a class="tile" href="./map-mobile.html?v=20261111-map16"><img src="./assets/italia-nautica.jpg" alt=""><span class="i">🗺️</span><span class="l">MAPPA</span></a>
 <a class="tile" href="./crew-mobile.html"><img src="./anteprima/assets/render-2026/hero-yacht.jpg" alt=""><span class="i">👥</span><span class="l">EQUIPAGGIO</span></a>
-<a class="tile" href="./missions-mobile.html?v=20261125-missions13"><img src="./anteprima/assets/render-2026/charter.jpg" alt=""><span class="i">🤝</span><span class="l">CONTRATTI / CHARTER</span></a>
+<a class="tile" href="./missions-mobile.html?v=20261125-missions13&amp;tipo=special"><img src="./anteprima/assets/render-2026/charter.jpg" alt=""><span class="i">🤝</span><span class="l">CONTRATTI / CHARTER</span></a>
 <a class="tile" href="./marketplace-mobile.html?v=20261110-market13"><img src="./anteprima/assets/render-2026/cantieri.jpg" alt=""><span class="i">🛒</span><span class="l">MARKETPLACE</span></a>
 <a class="tile" href="./community-mobile.html?v=20261110-community3"><img src="./anteprima/assets/render-2026/marine.jpg" alt=""><span class="i">💬</span><span class="l">COMMUNITY</span></a><a class="tile" href="./alliance-mobile.html?v=20261110-alliance1"><img src="./anteprima/assets/render-2026/marine.jpg" alt=""><span class="i">👥</span><span class="l">ALLEANZA / CLUB</span></a><a class="tile" href="./ranking-mobile.html?v=20261110-ranking1"><img src="./anteprima/assets/render-2026/hero-yacht.jpg" alt=""><span class="i">🏆</span><span class="l">CLASSIFICA</span></a>
 <a class="tile" href="./account-mobile.html"><img src="./anteprima/assets/render-2026/economia.jpg" alt=""><span class="i">👤</span><span class="l">ACCOUNT / ACCESSO</span></a>
@@ -175,7 +176,8 @@ html,body{background:#e8eff0;color:#142e38}
  if(rankUnlock)rankUnlock.textContent="Prossimo sblocco: "+rank.unlock;
  if(rankScore)rankScore.textContent=rank.max===rank.min?p.toLocaleString("it-IT")+" prestigio":p.toLocaleString("it-IT")+" / "+rank.max.toLocaleString("it-IT")+" prestigio";
  if(rankFill)rankFill.style.width=(rank.max===rank.min?100:Math.max(0,Math.min(100,(p-rank.min)/(rank.max-rank.min)*100)))+"%";
- const introDone=n>0||completed.includes("INTRO_RIMINI_CERVIA")||String(g.port||"rimini")!=="rimini";
+ const academyDone=completed.includes("INTRO_RIMINI_CERVIA");
+ const introDone=n>0||academyDone||String(g.port||"rimini")!=="rimini";
  const welcome=document.getElementById("academyWelcome"),start=document.getElementById("academyStart"),feedback=document.getElementById("academyFeedback");
  const catalog=window.MarinaEmpireMapLite?.missionCatalog?.()||[];
  const academy=catalog.find(m=>m.id==="INTRO_RIMINI_CERVIA");
@@ -191,12 +193,13 @@ html,body{background:#e8eff0;color:#142e38}
  }
  else if(academy){
    const service=document.getElementById("academyService");
+   document.getElementById("academyPractice").hidden=false;
    if(!academy.ready&&academy.serviceAnchor){
      service.hidden=false;
      service.href+="#"+academy.serviceAnchor;
      service.textContent=academy.serviceAnchor==="repair"?"Vai alla manutenzione →":"Vai al rifornimento →";
    }
-   start.disabled=!academy.ready;feedback.textContent=academy.ready?"Nessuna registrazione obbligatoria. All’arrivo puoi usare l’assistenza per imparare a ormeggiare.":academy.reason;start.onclick=()=>{start.disabled=true;const r=window.MarinaEmpireMapLite.startMission(academy.id,academy.dest);if(!r.ok){feedback.textContent=r.message;start.disabled=false;window.MarinaEmpirePlayerTracker?.stage?.("mission_start_failed","academy");return;}location.assign("./cabina-mobile.html?v=20261126-cabin48")}}
+   start.disabled=!academy.ready;start.textContent=academy.ready?"GIOCA GRATIS →":"PARTENZA NON DISPONIBILE";feedback.textContent=academy.ready?"All’arrivo puoi usare l’assistenza per imparare a ormeggiare.":academy.reason;start.onclick=()=>{start.disabled=true;const r=window.MarinaEmpireMapLite.startMission(academy.id,academy.dest);if(!r.ok){feedback.textContent=r.message;start.disabled=false;window.MarinaEmpirePlayerTracker?.stage?.("mission_start_failed","academy");return;}location.assign("./cabina-mobile.html?v=20261126-cabin48")}}
 
  if(introDone&&!g.trip&&daily&&!daily.clockMismatch){
    welcome.hidden=false;
@@ -238,6 +241,8 @@ html,body{background:#e8eff0;color:#142e38}
    title="Navigazione in corso";text="Continua la rotta verso "+dest+".";href="./cabina-mobile.html?v=20261126-cabin48";
  }else if(!introDone){
    title="Prima missione";text="Parti da Rimini e raggiungi Cervia.";href="./missions-mobile.html?v=20261125-missions13";
+ }else if(!academyDone){
+   title="Allenati a ormeggiare a Cervia";text="Prova la manovra guidata o manuale senza cambiare la tua partita.";href="./cabina-mobile.html?anteprima=ormeggio&sfida=cervia1";
  }else if(guestJobs<1&&n<=1){
    title="Primo viaggio completato";text="Sei a "+marinaName+": prova ora un incarico Marina Live.";href="./marina-mobile.html?v=20261126-marina9#jobs";
  }else if(n<2){

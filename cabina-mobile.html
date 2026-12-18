@@ -294,7 +294,8 @@ body.dockingMode .bottom{z-index:90}
 .dockHelmRow{grid-template-columns:30px 1fr 30px!important}.dockHelmRow button{height:46px!important}
 .bowThruster{grid-template-columns:1.25fr 1fr 1fr 1fr!important;border:1px solid #c0924d!important;border-radius:14px!important;background:#06162a!important}.bowThruster button{min-height:40px!important}.bowThruster button.on{box-shadow:0 0 11px #e0b45d77}
 .dockingReal .dockNow{min-height:56px!important;margin-top:12px!important;border-radius:16px!important;font-size:16px!important;background:linear-gradient(#d8a844,#7e5718)!important;box-shadow:0 0 15px #e1af4f66}
-.dockStatus{text-align:center!important;margin-top:7px!important;color:#bcd5e1!important;font-size:9px!important}
+.dockStatus{text-align:left!important;margin-top:7px!important;color:#e4f0f4!important;font-size:12px!important}
+#dockStatus{padding:7px 9px;border:1px solid #7998a4;border-radius:8px;background:#10293b;line-height:1.35;min-height:0}
 body.dockingMode .dockingReal{max-width:620px;margin-left:auto!important;margin-right:auto!important}
 @media(max-width:390px){.berthScene{height:395px!important}.dockModeName strong{font-size:17px}.dockBoatChip{font-size:8px;padding:7px 9px}.adjacentYacht{font-size:44px}.dockYacht{font-size:68px!important}.dockEngine{grid-template-columns:42% 58%}.dockLeverVisual{height:105px}.bowThruster{grid-template-columns:1fr 1fr 1fr!important}.bowThruster strong{grid-column:1/-1}}
 
@@ -590,7 +591,7 @@ body.dockingMode .dockPreviewBanner{margin:5px 8px;padding:5px 7px;font-size:11p
  body.dockingMode .dockingReal{
    display:grid!important;
    grid-template-columns:minmax(0,1.3fr) minmax(390px,1fr);
-   grid-template-areas:"title flow" "scene instruction" "scene quick" "scene console" "scene bow" "scene complete" "scene status";
+   grid-template-areas:"title flow" "scene instruction" "scene quick" "scene console" "scene bow" "scene status" "scene complete";
    grid-template-rows:auto auto auto auto auto auto auto;
    align-content:start;align-items:start;
    gap:6px 12px!important;
@@ -1010,8 +1011,8 @@ body.navigationMode .actions{display:none!important}body.navigationMode #notice{
     <button data-bow="1">DRITTA ▶</button>
   </div>
 
-  <button id="dockNow" class="dockNow" type="button">⚓ COMPLETA ORMEGGIO</button>
-  <div class="dockStatus" id="dockStatus">Avvicinamento al posto barca…</div>
+  <div class="dockStatus" id="dockStatus" role="status">Avvicinamento al posto barca…</div>
+  <button id="dockNow" class="dockNow" type="button" aria-describedby="dockStatus">⚓ COMPLETA ORMEGGIO</button>
 </section>
 
 </main><nav class="bottom"><a href="./mobile-home.html?v=20261111-home6"><b>⌂</b>HOME</a><a href="./map-mobile.html?v=20261119-map17"><b>🗺️</b>MAPPA</a><a class="on" href="./cabina-mobile.html?v=20261126-cabin48"><b>🛥️</b>CABINA</a><a href="./missions-mobile.html?v=20261125-missions13"><b>🎯</b>MISSIONI</a></nav>
@@ -1031,7 +1032,7 @@ if(window.MarinaDockPreview){
   }
   window.MarinaLocalSaveContext=Object.freeze({capture:()=>handle,select:()=>true,isCurrent:h=>h===handle,readGame:h=>h===handle?copy(demo):null,writeGame:(h,g)=>{if(h!==handle)return false;demo=copy(g);return true},layoutKey:()=>null,readLayout:()=>null,writeLayout:()=>false,resetLayout:()=>false,hasExternalChange:()=>false});
 }
-</script><script src="./cervia-challenge.js"></script><script src="./mobile-map-lite-v2.js?v=20261206-manual-turn"></script><script src="./mobile-marina-lite-v1.js?v=20261123-marinalite3"></script><script>if(!window.MarinaDockPreview){const tracker=document.createElement("script");tracker.src="./player-tracker-v2.js?v=20261126-tracker5";document.head.appendChild(tracker);}</script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</script><script src="./cervia-challenge.js"></script><script src="./mobile-map-lite-v2.js?v=20261206-manual-turn"></script><script src="./mobile-marina-lite-v1.js?v=20261123-marinalite3"></script><script src="./player-tracker-v2.js?v=20261218-cervia1"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id),fmt=n=>Math.max(0,Math.round(Number(n)||0)).toLocaleString("it-IT");
@@ -1266,11 +1267,10 @@ function render(){
     $("bowThrusterBox").classList.toggle("unavailable",!t.bowThrusterAvailable);$("bowThrusterBox").hidden=!t.bowThrusterAvailable;
     $("bowThrusterBox").querySelector("strong").textContent="✣ ELICA DI PRUA";$("bowThrusterBox").title="Potenza relativa: "+t.bowThrusterPower+"%";
     const stopped=!turning&&Math.abs(Number(t.dockingSurge)||0)<=.55&&Math.abs(Number(t.dockingYawRate)||0)<=.55&&Math.abs(Number(t.dockingSway)||0)<=.45;
-    const ready=depth>=70&&Math.abs(off)<=10&&headingError<=12&&stopped&&(Number(t.enginePort)||0)===0&&(Number(t.engineStarboard)||0)===0&&(Number(t.bowThruster)||0)===0;
-    $("dockNow").disabled=!ready;$("dockNow").textContent=ready?"⚓ COMPLETA ORMEGGIO":t.dockingAssist?"✨ ASSISTENZA IN CORSO":turning?"ROTAZIONE IN CORSO":"⚓ PORTA LA BARCA NEL POSTO";
-    const clean=!t.dockingAssistUsed&&!t.dockingContacts;
-    const instruction=ready?"Posizione corretta · completa l'ormeggio":turning?"Rotazione di 90° in corso":t.dockingAssist?"Assistenza attiva":headingError>12?(depth<=20?"Allinea la "+(stern?"poppa":"prua")+" verso il posto":"Raddrizza la barca"):depth<70?(stern?"Entra in RETROMARCIA":"Entra lentamente in AVANTI"):Math.abs(off)>10?"Centra ancora la barca":(pEng||sEng)?"Metti entrambi i motori in FOLLE":Number(t.bowThruster)?"Premi STOP sull’elica di prua":"Attendi che la barca sia ferma";
-    $("dockStatus").textContent=instruction+(window.MarinaDockPreview?" · Allenamento libero":clean?" · Premio manuale: +250 crediti / +20 prestigio":t.dockingContacts?" · Contatti: "+t.dockingContacts:" · Ormeggio assistito");
+    const inside=depth>=70,centered=Math.abs(off)<=10,aligned=headingError<=12,neutral=!pEng&&!sEng&&!Number(t.bowThruster),ready=inside&&centered&&aligned&&stopped&&neutral;
+    $("dockNow").disabled=!ready;
+    const instruction=ready?"Pronto: tocca COMPLETA ORMEGGIO.":turning?"Aspetta la fine della rotazione.":t.dockingAssist?"L’assistenza sta allineando la barca.":!aligned?(depth<=20?"Allinea la "+(stern?"poppa":"prua")+" verso il posto.":"Raddrizza la barca."):!inside?(stern?"Entra lentamente in RETROMARCIA.":"Entra lentamente in AVANTI."):!centered?"Centra ancora la barca.":!neutral?((pEng||sEng?"Metti entrambi i motori in FOLLE.":"")+(Number(t.bowThruster)?(pEng||sEng?" ":"")+"Premi STOP sull’elica di prua.":"")):"Aspetta che la barca sia ferma.";
+    if($("dockStatus").textContent!==instruction)$("dockStatus").textContent=instruction;
   }$("simSog").textContent=t.cruiseKnots+" kn";$("gaugeSpeed").textContent=t.cruiseKnots;$("gaugeTemp").textContent=fmt(t.temp||0);$("gaugeRpm").textContent=fmt(t.rpm||0);
   $("liveRpm").textContent=fmt(t.rpm||0);$("liveTemp").textContent=fmt(t.temp||0)+" °C";$("liveLph").textContent=fmt(t.lph||0)+" L/h";$("liveEta").textContent=Math.max(0,t.remainingSec)+" s";
   $("throttleModeLabel").textContent=(t.throttleLabel||"CROCIERA")+" · "+t.cruiseKnots+" kn";
@@ -1305,9 +1305,10 @@ function render(){
    const objectiveText=s.lastArrival.objective?(s.lastArrival.objectiveDone?"<br><strong>🎯 Obiettivo completato: +"+fmt(s.lastArrival.objectiveBonus)+" crediti · +"+fmt(s.lastArrival.objectivePrestige)+" prestigio (inclusi nel totale)</strong>":"<br>Obiettivo speciale non raggiunto · premio base conservato"):"";
    const weeklyReward=Number(s.lastArrival.weeklyDockReward)||0;
    const weeklyText=window.MarinaDockPreview?"":weeklyReward?"<br><strong>🏆 Sfida settimanale completata! +"+fmt(weeklyReward)+" crediti · +"+fmt(s.lastArrival.weeklyDockPrestige)+" prestigio (inclusi nel totale)</strong>":s.lastArrival.weeklyDockEligible?"<br>🏆 Sfida ormeggi: "+fmt(s.lastArrival.weeklyDockCount)+" / 3"+(s.lastArrival.dockingNewBest?" · Nuovo record personale!":""):"";
+   const contacts=Number(s.lastArrival.dockingContacts),contactText=s.lastArrival.dockingContacts!=null?"<br>"+(contacts?fmt(contacts)+(contacts===1?" contatto":" contatti"):"Nessun contatto"):"";
    const timeText=Number(s.lastArrival.dockingElapsedMs)>0?"<br>Tempo manovra: "+dockClock(s.lastArrival.dockingElapsedMs):"";
    const orientationText=s.lastArrival.dockingOrientation?"<br>Ormeggio di "+(s.lastArrival.dockingOrientation==="stern"?"poppa":"prua"):"";
-   $("arrivalReward").innerHTML=(window.MarinaDockPreview?"<strong>Allenamento completato</strong><br>Nessun credito o progresso della partita reale modificato.":"<strong>Missione completata</strong><br>+"+fmt(s.lastArrival.reward)+" crediti · +"+fmt(s.lastArrival.prestige)+" prestigio"+(s.lastArrival.eventResult?"<br><small>"+s.lastArrival.eventResult+(evBonus||evPrestige?" · bonus evento incluso":"")+"</small>":""))+orientationText+timeText+bonusText+objectiveText+weeklyText+(!window.MarinaDockPreview&&s.lastArrival.crewBonus?'<br><small>👥 Bonus equipaggio: +'+fmt(s.lastArrival.crewBonus)+' crediti</small>':'')+(!window.MarinaDockPreview&&s.lastArrival.worldBonus?'<br><small>🌍 Bonus evento del mondo: +'+fmt(s.lastArrival.worldBonus)+' crediti</small>':'');
+   $("arrivalReward").innerHTML=(window.MarinaDockPreview?"<strong>Allenamento completato</strong><br>Nessun credito o progresso della partita reale modificato.":"<strong>Missione completata</strong><br>+"+fmt(s.lastArrival.reward)+" crediti · +"+fmt(s.lastArrival.prestige)+" prestigio"+(s.lastArrival.eventResult?"<br><small>"+s.lastArrival.eventResult+(evBonus||evPrestige?" · bonus evento incluso":"")+"</small>":""))+contactText+orientationText+timeText+bonusText+objectiveText+weeklyText+(!window.MarinaDockPreview&&s.lastArrival.crewBonus?'<br><small>👥 Bonus equipaggio: +'+fmt(s.lastArrival.crewBonus)+' crediti</small>':'')+(!window.MarinaDockPreview&&s.lastArrival.worldBonus?'<br><small>🌍 Bonus evento del mondo: +'+fmt(s.lastArrival.worldBonus)+' crediti</small>':'');
    if(!window.MarinaDockPreview)window.MarinaEmpirePlayerTracker?.completeVoyage?.(s.lastArrival.voyageId);
    const qualifications=window.MarinaAcademy?.snapshot(s),newIds=Array.isArray(s.lastArrival.academyNew)?s.lastArrival.academyNew:[];
    $("arrivalAcademy").hidden=!!window.MarinaDockPreview||!qualifications;
@@ -1426,7 +1427,7 @@ $("dockRotateRight").onclick=()=>refreshDocking(window.MarinaEmpireMapLite?.rota
 $("dockNow").onclick=()=>{
  const attempt=window.CerviaChallenge && window.MarinaEmpireMapLite.snapshot().trip;
  const result=window.MarinaEmpireMapLite?.completeDocking?.();
- if(result?.ok){note("Ormeggio "+result.grade.toLowerCase()+" · bonus +"+fmt(result.bonus)+" crediti e +"+fmt(result.prestige)+" prestigio.");render();if(attempt)window.CerviaChallenge.finish(attempt,window.MarinaEmpireMapLite.snapshot().state.lastArrival);if(!window.MarinaDockPreview&&$("arrival").classList.contains("show"))$("arrival").scrollIntoView({block:"start",behavior:"auto"});}
+ if(result?.ok){note("Ormeggio completato.");render();if(attempt)window.CerviaChallenge.finish(attempt,window.MarinaEmpireMapLite.snapshot().state.lastArrival);if(!window.MarinaDockPreview&&$("arrival").classList.contains("show"))$("arrival").scrollIntoView({block:"start",behavior:"auto"});}
  else refreshDocking(result);
 };
 function fitRoute(){if(!map)return;if(routeBounds)map.fitBounds(routeBounds,{animate:false,maxZoom:13});else if(lastPosition)map.setView(lastPosition,12,{animate:false});followEnabled=false;syncFollow()}
