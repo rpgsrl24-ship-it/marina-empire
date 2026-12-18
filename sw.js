@@ -1,6 +1,6 @@
 const PLAY_SCOPE = self.registration.scope.endsWith("/play/");
 const PREFIX = PLAY_SCOPE ? "marina-empire-play-v" : "marina-empire-v";
-const CACHE = PLAY_SCOPE ? "marina-empire-play-v20261206" : "marina-empire-v20261128-releasecandidate1";
+const CACHE = PLAY_SCOPE ? "marina-empire-play-v20261218-cervia1" : "marina-empire-v20261218-cervia1";
 const CORE=[
  "./",
  "./index.html",
@@ -37,6 +37,7 @@ const CORE=[
  "./app-icon.svg",
  "./local-save-context.js",
  "./player-tracker-v2.js?v=20261126-tracker5",
+ "./player-tracker-v2.js?v=20261218-cervia1",
  "./docking-ranking.html?v=20261125-cup1",
  "./mobile-map-lite-v2.js?v=20261126-engine28",
  "./cloud-sync-modern.js?v=20261111-cloud1",
