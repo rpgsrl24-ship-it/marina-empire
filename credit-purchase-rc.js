@@ -111,7 +111,7 @@ function bind(){
   }
   const url=new URL(window.location.href);
   if(url.searchParams.get("credit_purchase")==="success"){
-    setStatus("Ordine ricevuto. Sto verificando l'accredito automatico nella partita.");
+    setStatus("Sei tornato dal checkout. L'accredito sarà verificato nella partita.");
     document.getElementById("creditShop")?.scrollIntoView({block:"start"});
   }
   syncButtons();
