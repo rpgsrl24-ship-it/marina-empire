@@ -9,18 +9,55 @@
 <link rel="apple-touch-icon" href="./app-icon.svg">
 </head><body><main class="app">
 <header class="head"><div class="top"><a class="round" href="./profile-mobile.html?v=20261110-profile1">‹</a><div class="brand"><b>⚓ MARINA EMPIRE</b><small>ACCOUNT & CLOUD</small></div><a class="round" href="./mobile-home.html?v=20261111-home6">⌂</a></div><div class="hero"><h1>Account comandante</h1><p>Accedi per associare la partita a un account verificato. Il salvataggio guest resta sul dispositivo e viene copiato nello slot account al primo accesso se l'account non ha ancora un salvataggio locale.</p></div></header>
-<section class="card"><div id="accountStatus" class="status">Controllo account…</div><div id="accountInfo" class="meta"></div></section>
+<section class="card"><div id="accountStatus" class="status" role="status">Controllo account…</div><div id="accountInfo" class="meta"></div></section>
 <section class="card" id="authCard"><div class="fields"><input id="email" type="email" autocomplete="email" placeholder="Email"><input id="password" type="password" autocomplete="current-password" minlength="8" placeholder="Password (min. 8 caratteri)"></div><div class="actions"><button id="login">ACCEDI</button><button id="register" class="alt">REGISTRATI</button><button id="reset" class="alt">RECUPERA PASSWORD</button><button id="logout" class="danger" hidden disabled>ESCI DALL'ACCOUNT</button></div><div class="meta">La registrazione può richiedere la conferma email. Nessuna password viene salvata nel gioco. <a href="./privacy.html" target="_blank" rel="noopener">Informativa privacy</a>. Prima di cambiare dispositivo o cancellare i dati del browser, accedi e sincronizza la partita: i progressi ospite restano solo sul dispositivo.</div></section>
-<section class="card" id="cloudCard"><strong>☁️ Sincronizzazione cloud</strong><div id="cloudStatus" class="meta">Disponibile dopo l'accesso con email confermata.</div><div class="actions"><button id="syncNow" class="alt" hidden disabled>SINCRONIZZA</button><button id="keepLocal" hidden disabled>USA QUESTO DISPOSITIVO</button><button id="useCloud" class="alt" hidden disabled>SCARICA DAL CLOUD</button></div><div class="meta">In caso di differenze tra due dispositivi, Marina Empire non sovrascrive automaticamente la partita: scegli esplicitamente quale versione mantenere.</div></section>
-<section class="card"><strong>Installazione app</strong><div class="meta">Quando il browser supporta l'installazione PWA, il pulsante qui sotto diventa disponibile.</div><button class="install" data-pwa-install hidden disabled>INSTALLA APP</button></section>
+<section class="card" id="recoveryCard" hidden aria-labelledby="recoveryTitle">
+<strong id="recoveryTitle">Imposta una nuova password</strong>
+<form id="recoveryForm"><div class="fields">
+<label for="recoveryPassword">Nuova password (almeno 8 caratteri)</label>
+<input id="recoveryPassword" type="password" autocomplete="new-password" minlength="8" required>
+<label for="recoveryConfirm">Ripeti la nuova password</label>
+<input id="recoveryConfirm" type="password" autocomplete="new-password" minlength="8" required>
+</div><div class="actions"><button id="recoverySubmit" type="submit">SALVA PASSWORD</button><button id="recoveryCancel" type="button" class="alt">ANNULLA</button></div></form>
+<p id="recoveryStatus" class="status" role="status" hidden></p>
+</section>
+<section class="card" id="cloudCard"><strong>☁️ Sincronizzazione cloud</strong><div id="cloudStatus" class="meta" role="status">Disponibile dopo l'accesso con email confermata.</div><div class="actions"><button id="syncNow" class="alt" hidden disabled>SINCRONIZZA</button><button id="keepLocal" hidden disabled>USA QUESTO DISPOSITIVO</button><button id="useCloud" class="alt" hidden disabled>SCARICA DAL CLOUD</button></div><div class="meta">Se entrambe le versioni della partita sono cambiate, scegli quale mantenere.</div></section>
+<section class="card"><strong>Installazione app</strong><div class="meta">Se non vedi il pulsante, su iPhone o iPad apri Marina Empire in Safari, tocca Condividi e scegli «Aggiungi alla schermata Home». Puoi anche continuare a giocare dal browser.</div><button class="install" data-pwa-install hidden disabled>INSTALLA APP</button></section>
 </main><nav class="bottom"><a href="./mobile-home.html?v=20261111-home6">HOME</a><a href="./profile-mobile.html?v=20261110-profile1">PROFILO</a><a class="on" href="./account-mobile.html">ACCOUNT</a><a href="./marketplace-mobile.html?v=20261110-market13">STORE</a></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js"></script>
 <script src="./local-save-context.js"></script><script src="./player-tracker-v2.js?v=20261126-tracker5"></script><script src="./cloud-sync-modern.js?v=20261111-cloud1"></script><script src="./pwa-install.js?v=20261111-pwa1"></script>
 <script>
 const supabaseProjectUrl="https://zrdetqvnjmqkfyajxjgp.supabase.co",KEY="sb_publishable_WwvgUezd01X1Irx-bSaM1A_6BYedCzw";
+const recoveryFragment=new URLSearchParams(location.hash.slice(1));
+let awaitingRecovery=recoveryFragment.get("type")==="recovery";
+let authLinkError=recoveryFragment.has("error")||new URLSearchParams(location.search).has("error");
+const emailField=document.getElementById("email"), passwordField=document.getElementById("password");
+const authCard=document.getElementById("authCard"), cloudCard=document.getElementById("cloudCard");
+const recoveryCard=document.getElementById("recoveryCard"), recoveryForm=document.getElementById("recoveryForm");
+const recoveryPassword=document.getElementById("recoveryPassword"), recoveryConfirm=document.getElementById("recoveryConfirm");
+const recoverySubmit=document.getElementById("recoverySubmit"), recoveryCancel=document.getElementById("recoveryCancel");
+const recoveryStatus=document.getElementById("recoveryStatus");
 const client=window.supabase.createClient(supabaseProjectUrl,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-let busy=false;window.MarinaEmpirePlayerTracker?.stage?.("registration_opened");
-const setBusy=v=>{busy=v;login.disabled=register.disabled=reset.disabled=v};
+let busy=false, recoveryUserId=null, refreshVersion=0, signedIn=false;
+window.MarinaEmpirePlayerTracker?.stage?.("registration_opened");
+const setBusy=v=>{
+ busy=v;
+ login.disabled=register.disabled=v||signedIn;
+ reset.disabled=v;
+ logout.disabled=v||!signedIn;
+ recoverySubmit.disabled=recoveryCancel.disabled=v;
+};
+function recoveryMessage(text=""){
+ recoveryStatus.textContent=text;recoveryStatus.hidden=!text;
+}
+function toggleRecovery(id){
+ awaitingRecovery=false;
+ recoveryUserId=id;
+ authCard.hidden=cloudCard.hidden=!!id;
+ recoveryCard.hidden=!id;
+ recoveryForm.reset();recoveryMessage();
+ if(id)recoveryPassword.focus();
+}
 function msg(t,kind=""){accountStatus.textContent=t;accountStatus.className="status"+(kind?" "+kind:"")}
 function guestSnapshot(){
  const ctx=window.MarinaLocalSaveContext;if(!ctx)return null;
@@ -36,52 +73,145 @@ function attachLocalAccount(user){
  return{ok:true,created:false};
 }
 const cloud=window.MarinaCloudSync?window.MarinaCloudSync({client,localContext:window.MarinaLocalSaveContext}):null;
-let cloudBusy=false,cloudConflict=false;
+let cloudBusy=false,cloudConflict=false,cloudVersion=0;
+function renderCloud(){
+ syncNow.hidden=!signedIn;syncNow.disabled=!signedIn||cloudBusy;
+ keepLocal.hidden=useCloud.hidden=!signedIn||!cloudConflict;
+ keepLocal.disabled=useCloud.disabled=!signedIn||cloudBusy;
+}
 function cloudUi(text,conflict=false){
- cloudStatus.textContent=text;cloudConflict=conflict;
- const signed=!logout.hidden;
- syncNow.hidden=!signed;syncNow.disabled=!signed||cloudBusy;
- keepLocal.hidden=useCloud.hidden=!conflict;
- keepLocal.disabled=useCloud.disabled=cloudBusy;
+ cloudStatus.textContent=text;cloudConflict=conflict;renderCloud();
 }
 function cloudText(status){
- return ({uploaded:"Partita caricata nel cloud.",downloaded:"Partita cloud scaricata su questo dispositivo.",synced:"Partita già sincronizzata.",["downloaded-existing-account"]:"Trovato un salvataggio cloud esistente: caricato su questo dispositivo.",["uploaded-local-changes"]:"Modifiche locali salvate nel cloud.",["downloaded-remote-changes"]:"Modifiche da un altro dispositivo scaricate.",conflict:"Conflitto rilevato: scegli quale partita mantenere.",guest:"Accedi con email confermata per usare il cloud.",["no-local"]:"Nessun salvataggio locale valido.",["no-remote"]:"Nessun salvataggio cloud disponibile."})[status]||"Sincronizzazione non disponibile.";
+ return ({uploaded:"Partita caricata nel cloud.",downloaded:"Partita cloud scaricata su questo dispositivo.",synced:"Partita già sincronizzata.",["downloaded-existing-account"]:"Trovato un salvataggio cloud esistente: caricato su questo dispositivo.",["uploaded-local-changes"]:"Modifiche locali salvate nel cloud.",["downloaded-remote-changes"]:"Modifiche da un altro dispositivo scaricate.",["uploaded-forced"]:"Partita di questo dispositivo salvata nel cloud.",["downloaded-forced"]:"Partita cloud scaricata su questo dispositivo.",conflict:"Conflitto rilevato: scegli quale partita mantenere.",guest:"Accedi con email confermata per usare il cloud.",["no-local"]:"Nessun salvataggio locale valido.",["no-remote"]:"Nessun salvataggio cloud disponibile."})[status]||"Sincronizzazione non disponibile.";
 }
-async function reconcileCloud(created=false){
+async function runCloud(operation, pending, preserveConflict=false){
+ if(!cloud||!signedIn||awaitingRecovery||recoveryUserId||cloudBusy)return;
+ const version=++cloudVersion;
+ cloudBusy=true;cloudUi(pending,preserveConflict&&cloudConflict);
+ try{
+  const r=await operation();
+  if(version===cloudVersion)cloudUi(cloudText(r.status),r.status==="conflict");
+  return r;
+ }catch(e){
+  if(version===cloudVersion)cloudUi(preserveConflict?"Non ho potuto applicare la scelta. Riprova o sincronizza di nuovo.":"Sincronizzazione non riuscita. Riprova.",cloudConflict);
+  return{ok:false,status:"error"};
+ }finally{
+  if(version===cloudVersion){cloudBusy=false;renderCloud();}
+ }
+}
+function reconcileCloud(created=false){
  if(!cloud)return cloudUi("Modulo cloud non disponibile.");
- cloudBusy=true;cloudUi("Sincronizzazione in corso…");
- try{const r=await cloud.reconcile({localWasCreatedFromGuest:created});cloudUi(cloudText(r.status),r.status==="conflict");return r}
- catch(e){cloudUi("Errore cloud: "+(e?.message||"riprovare"));return{ok:false,status:"error"}}
- finally{cloudBusy=false;syncNow.disabled=false}
+ return runCloud(()=>cloud.reconcile({localWasCreatedFromGuest:created}),"Sincronizzazione in corso…",true);
 }
 async function refresh(){
+ if(awaitingRecovery||recoveryUserId)return;
+ const version=++refreshVersion;
  try{
-  const {data,error}=await client.auth.getUser();if(error && error.name!=="AuthSessionMissingError")throw error;
-  const u=data?.user;
+  const {data,error}=await client.auth.getUser();
+  if(version!==refreshVersion||awaitingRecovery||recoveryUserId)return;
+  if(error&&error.name!=="AuthSessionMissingError")throw error;
+  const u=data?.user, wasSignedIn=signedIn;
+  if(u&&wasSignedIn&&cloudBusy&&window.MarinaLocalSaveContext?.capture()?.accountId===u.id)return;
+  signedIn=!!u;
+  logout.hidden=!signedIn;setBusy(busy);
   if(u){
    const attached=attachLocalAccount(u);
    msg("Account collegato","good");
    accountInfo.textContent=(u.email||"Account verificato")+" · "+(u.email_confirmed_at?"email confermata":"conferma email in attesa");
-   logout.hidden=false;logout.disabled=false;login.disabled=register.disabled=true;
-   if(u.email_confirmed_at&&attached.ok){window.MarinaEmpirePlayerTracker?.stage?.("account_verified");await reconcileCloud(attached.created);}else cloudUi("Conferma l'email per attivare la sincronizzazione cloud.");
+   if(u.email_confirmed_at&&attached.ok){
+    window.MarinaEmpirePlayerTracker?.stage?.("account_verified");
+    await reconcileCloud(attached.created);
+   }else cloudUi("Conferma l'email per attivare la sincronizzazione cloud.");
   }else{
+   if(wasSignedIn){cloudVersion++;cloudBusy=false;}
    window.MarinaLocalSaveContext?.select(null);
    msg("Stai giocando come ospite");
    accountInfo.textContent="Puoi continuare a giocare senza account oppure registrarti per associare la partita.";
-   logout.hidden=true;logout.disabled=true;login.disabled=register.disabled=false;cloudUi("Accedi con email confermata per usare il cloud.");
+   cloudUi("Accedi con email confermata per usare il cloud.");
   }
- }catch(e){msg("Controllo account non disponibile. La partita guest resta utilizzabile.","bad")}
+ }catch(e){
+  if(version===refreshVersion)msg("Controllo account non disponibile. La partita come ospite resta utilizzabile.","bad");
+ }
 }
 async function run(fn){
  if(busy)return;setBusy(true);
  try{await fn()}catch(e){msg(e?.message||"Operazione non riuscita","bad")}finally{setBusy(false)}
 }
-login.onclick=()=>run(async()=>{const e=email.value.trim(),p=password.value;if(!e||!p)throw new Error("Inserisci email e password");const r=await client.auth.signInWithPassword({email:e,password:p});if(r.error)throw r.error;password.value="";msg("Accesso completato","good")});
-register.onclick=()=>run(async()=>{const e=email.value.trim(),p=password.value;if(!e||p.length<8)throw new Error("Inserisci email valida e password di almeno 8 caratteri");const r=await client.auth.signUp({email:e,password:p,options:{emailRedirectTo:location.origin+location.pathname}});if(r.error)throw r.error;password.value="";window.MarinaEmpirePlayerTracker?.stage?.("registration_submitted");msg("Registrazione inviata. Controlla la conferma email.","good")});
-reset.onclick=()=>run(async()=>{const e=email.value.trim();if(!e)throw new Error("Inserisci l'email");const r=await client.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname});if(r.error)throw r.error;msg("Se l'account esiste, riceverai le istruzioni per il recupero.","good")});
+login.onclick=()=>run(async()=>{const e=emailField.value.trim(),p=passwordField.value;if(!e||!p)throw new Error("Inserisci email e password");const r=await client.auth.signInWithPassword({email:e,password:p});if(r.error)throw r.error;passwordField.value="";msg("Accesso completato","good")});
+register.onclick=()=>run(async()=>{const e=emailField.value.trim(),p=passwordField.value;if(!e||p.length<8)throw new Error("Inserisci email valida e password di almeno 8 caratteri");const r=await client.auth.signUp({email:e,password:p,options:{emailRedirectTo:location.origin+location.pathname}});if(r.error)throw r.error;passwordField.value="";window.MarinaEmpirePlayerTracker?.stage?.("registration_submitted");msg("Registrazione inviata. Controlla la conferma email.","good")});
+reset.onclick=()=>run(async()=>{const e=emailField.value.trim();if(!e)throw new Error("Inserisci l'email");const r=await client.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname});if(r.error)throw r.error;msg("Se l'account esiste, riceverai le istruzioni per il recupero.","good")});
 logout.onclick=()=>run(async()=>{const r=await client.auth.signOut({scope:"local"});if(r.error)throw r.error;window.MarinaLocalSaveContext?.select(null);msg("Disconnesso. Continui come ospite.","good")});
 syncNow.onclick=()=>reconcileCloud(false);
-keepLocal.onclick=()=>run(async()=>{if(!cloud)throw new Error("Cloud non disponibile");cloudBusy=true;cloudUi("Caricamento di questo dispositivo nel cloud…");const r=await cloud.forceUpload();cloudBusy=false;cloudUi(cloudText(r.status),false);});
-useCloud.onclick=()=>run(async()=>{if(!cloud)throw new Error("Cloud non disponibile");cloudBusy=true;cloudUi("Scaricamento della partita cloud…");const r=await cloud.forceDownload();cloudBusy=false;cloudUi(cloudText(r.status),false);});
-client.auth.onAuthStateChange(()=>setTimeout(refresh,0));refresh();
+keepLocal.onclick=()=>cloudConflict&&runCloud(()=>cloud.forceUpload(),"Caricamento di questo dispositivo nel cloud…",true);
+useCloud.onclick=()=>cloudConflict&&runCloud(()=>cloud.forceDownload(),"Scaricamento della partita cloud…",true);
+recoveryForm.onsubmit=async event=>{
+ event.preventDefault();
+ if(busy||!recoveryUserId)return;
+ const p=recoveryPassword.value;
+ if(p.length<8){recoveryMessage("Usa almeno 8 caratteri.");return;}
+ if(p!==recoveryConfirm.value){recoveryMessage("Le due password non coincidono.");return;}
+ const expectedId=recoveryUserId;
+ setBusy(true);recoveryMessage("Salvataggio della nuova password…");
+ try{
+  const current=await client.auth.getUser();
+  if(current.error||current.data?.user?.id!==expectedId||recoveryUserId!==expectedId){
+   recoveryMessage("La sessione di recupero non è più valida. Annulla e richiedi un nuovo link.");
+   return;
+  }
+  const r=await client.auth.updateUser({password:p});
+  if(r.error){
+   recoveryMessage(r.error.code==="same_password"?"Scegli una password diversa dalla precedente.":"Non ho potuto aggiornare la password. Riprova o richiedi un nuovo link.");
+   return;
+  }
+  toggleRecovery(null);
+  await refresh();
+  msg("Password aggiornata.","good");
+ }catch{
+  recoveryMessage("Non ho potuto aggiornare la password. Controlla la connessione e riprova.");
+ }finally{
+  setBusy(false);
+ }
+};
+recoveryCancel.onclick=async()=>{
+ if(busy||!recoveryUserId)return;
+ setBusy(true);
+ try{
+  const r=await client.auth.signOut({scope:"local"});
+  if(r.error)throw r.error;
+  toggleRecovery(null);
+  await refresh();
+  msg("Recupero annullato. Puoi richiedere un nuovo link.");
+ }catch{
+  recoveryMessage("Non ho potuto chiudere la sessione. Riprova.");
+ }finally{
+  setBusy(false);
+ }
+};
+client.auth.onAuthStateChange((event,session)=>{
+ if(event==="PASSWORD_RECOVERY"&&session?.user?.id){
+  refreshVersion++;cloudVersion++;cloudBusy=false;
+  authLinkError=false;
+  toggleRecovery(session.user.id);
+  msg("Link di recupero verificato. Scegli una nuova password.","good");
+  accountInfo.textContent="";
+  return;
+ }
+ if(event==="SIGNED_OUT"&&recoveryUserId&&!busy){
+  toggleRecovery(null);
+  setTimeout(async()=>{await refresh();msg("Sessione di recupero scaduta. Richiedi un nuovo link.","bad");},0);
+  return;
+ }
+ if(awaitingRecovery||recoveryUserId||authLinkError)return;
+ if(event==="INITIAL_SESSION"||event==="SIGNED_IN"||event==="SIGNED_OUT")setTimeout(refresh,0);
+});
+if(awaitingRecovery||authLinkError){
+ msg("Verifica del link di recupero…");
+ client.auth.initialize().then(()=>setTimeout(async()=>{
+  if(recoveryUserId)return;
+  awaitingRecovery=false;authLinkError=false;
+  await refresh();
+  if(!recoveryUserId)msg("Link non valido o scaduto. Richiedi un nuovo link.","bad");
+ },0));
+}
 </script></body></html>
