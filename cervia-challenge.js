@@ -40,6 +40,21 @@
   };
   document.addEventListener("visibilitychange",()=>{ if (document.hidden) stopSound(); });
   window.addEventListener("pagehide",stopSound);
+  // A visit, a deliberate docking action and a validated finish are separate.
+  // Never start from incidental clicks, opening audio or setting privacy preferences.
+  const start = () => window.MarinaEmpirePlayerTracker?.challengeStart?.();
+  const buttonControls = "[data-dock-engine],[data-bow],#dockAssist,#dockHelmLeft,#dockHelmRight,#dockHelmWheel,#dockBowMode,#dockSternMode,#dockRotateLeft,#dockRotateRight,#dockNow";
+  const activeDock = () => window.MarinaEmpireMapLite?.snapshot?.()?.trip?.dockingReady;
+  document.addEventListener("click",event=>{
+    const button=event.target?.closest?.(buttonControls);
+    if(button&&!button.disabled&&activeDock())start();
+  },true);
+  document.addEventListener("pointerdown",event=>{
+    if((event.pointerType!=="mouse"||event.button===0)&&event.target?.closest?.("[data-lever-side]")&&activeDock())start();
+  },true);
+  document.addEventListener("keydown",event=>{
+    if(["ArrowUp","ArrowDown","Home","Enter"," "].includes(event.key)&&event.target?.closest?.("[data-lever-side]")&&activeDock())start();
+  },true);
   const track = [];
   let interval = 400;
   function readBest(key) {
@@ -132,7 +147,7 @@
       stopSound();
       const score=[Math.max(0,Number(trip.dockingContacts)||0),arrival.dockingGrade==="PERFETTO"?0:1,Math.max(1,Math.ceil(arrival.dockingElapsedMs/1000))];
       const assisted=!!trip.dockingAssistUsed || !!trip.dockingAssist;
-      byId("cerviaScore").textContent=summary(score);
+      byId("cerviaScore").textContent=(score[0]===0?"Senza contatti":score[0]+(score[0]===1?" contatto":" contatti"))+" · Posizione finale "+(score[1]===0?"perfetta":"buona")+" · "+score[2]+" s";
       const comparable=!assisted && parseScore(score.join("-"));
       let message="Meno contatti, poi precisione e tempo decidono la sfida.";
       if (assisted) message="Prova assistita completata. Riprova in manuale per sfidare un amico.";
@@ -145,6 +160,7 @@
       if (comparable) {base.searchParams.set("record",score.join("-"));shareUrl=base.href;}
       byId("cerviaShare").hidden=!comparable;
       result.hidden=false;
+      window.MarinaEmpirePlayerTracker?.challengeFinish?.(assisted);
       result.scrollIntoView({block:"center"});
     }
   };
