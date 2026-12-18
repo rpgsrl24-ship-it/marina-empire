@@ -1,12 +1,14 @@
 const PLAY_SCOPE = self.registration.scope.endsWith("/play/");
 const PREFIX = PLAY_SCOPE ? "marina-empire-play-v" : "marina-empire-v";
-const CACHE = PLAY_SCOPE ? "marina-empire-play-v20261206" : "marina-empire-v20261128-releasecandidate1";
+const CACHE = PLAY_SCOPE ? "marina-empire-play-v20261218-audit1" : "marina-empire-v20261218-audit1";
 const CORE=[
  "./",
  "./index.html",
  "./mobile-home.html?v=20261111-home6",
  "./missions-mobile.html?v=20261125-missions13",
  "./map-mobile.html?v=20261124-map20",
+ "./map-mobile.html?v=20261111-map16",
+ "./map-mobile.html?v=20261119-map17",
  "./cabina-mobile.html?v=20261126-cabin48",
  "./cabina-mobile.html?anteprima=ormeggio&sfida=cervia1",
  "./cervia-challenge.js",
@@ -14,6 +16,7 @@ const CORE=[
  "./marina-mobile.html?v=20261125-marina6",
  "./marina-mobile.html?v=20261126-marina9",
  "./mobile-marina-lite-v1.js?v=20261126-marinalite5",
+ "./mobile-marina-lite-v1.js?v=20261123-marinalite3",
  "./fleet-mobile.html?v=20261109-fleet1",
  "./mobile-fleet-lite-v1.js?v=20261109-fleetlite1",
  "./marketplace-mobile.html",
@@ -39,13 +42,19 @@ const CORE=[
  "./player-tracker-v2.js?v=20261126-tracker5",
  "./docking-ranking.html?v=20261125-cup1",
  "./mobile-map-lite-v2.js?v=20261126-engine28",
+ "./mobile-map-lite-v2.js?v=20261206-manual-turn",
  "./cloud-sync-modern.js?v=20261111-cloud1",
  "./pwa-install.js?v=20261111-pwa1"
 ];
 
 self.addEventListener("install",event=>{
- event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).catch(()=>{}));
- self.skipWaiting();
+ event.waitUntil((async()=>{
+  const cache=await caches.open(CACHE);
+  const required=["./index.html","./mobile-home.html?v=20261111-home6"];
+  await cache.addAll(required);
+  await Promise.allSettled(CORE.filter(path=>!required.includes(path)).map(path=>cache.add(path)));
+  await self.skipWaiting();
+ })());
 });
 
 self.addEventListener("activate",event=>{
@@ -61,11 +70,13 @@ self.addEventListener("fetch",event=>{
  if(!PLAY_SCOPE && url.pathname.startsWith("/marina-empire/play/"))return;
 
  if(req.mode==="navigate"){
+  const offlineUrl=new URL(url.href);
+  for(const key of [...offlineUrl.searchParams.keys()])if(/^utm_/i.test(key))offlineUrl.searchParams.delete(key);
   event.respondWith(
    fetch(req,{cache:"no-store"}).then(res=>{
     if(res&&res.ok)caches.open(CACHE).then(cache=>cache.put(req,res.clone())).catch(()=>{});
     return res;
-   }).catch(async()=>await caches.match(req)||await caches.match("./mobile-home.html?v=20261111-home6")||await caches.match("./index.html"))
+   }).catch(async()=>await caches.match(req)||await caches.match(offlineUrl.href)||await caches.match("./mobile-home.html?v=20261111-home6")||await caches.match("./index.html")||Response.error())
   );
   return;
  }
