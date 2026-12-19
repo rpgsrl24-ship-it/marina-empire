@@ -15,8 +15,8 @@ for (const entry of fs.readdirSync(site, {withFileTypes: true})) {
     fs.copyFileSync(path.join(site, entry.name), path.join(play, entry.name));
   }
 }
-for (const dir of ['assets', 'anteprima/assets']) {
-  fs.cpSync(path.join(site, dir), path.join(play, dir), {recursive: true});
+for (const dir of ['assets', 'anteprima/assets', 'visual-2026', 'cervia-3d']) {
+  if (fs.existsSync(path.join(site, dir))) fs.cpSync(path.join(site, dir), path.join(play, dir), {recursive: true});
 }
 
 const marketPath = path.join(play, 'marketplace-mobile.html');

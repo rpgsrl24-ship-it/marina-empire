@@ -1,0 +1,33 @@
+:root{--deck:#091a24;--panel:#112d3b;--panel-hi:#173644;--line:#3a5964;--foam:#a6e8d1;--gold:#ffda99;--white:#f4f3e5;--quiet:#bfd4d5}
+html,body{background:radial-gradient(ellipse at 60% 0,#173945 0,#091a24 66%)!important;color:var(--white)!important;color-scheme:dark;min-height:100%}body{overflow-x:hidden}.preview-strip,.log-hero,.full-nav{width:min(980px,calc(100% - 24px));margin-inline:auto;box-sizing:border-box}.preview-strip{display:flex;align-items:center;justify-content:space-between;gap:.45rem 1rem;flex-wrap:wrap;font:700 .88rem/1.35 system-ui;color:var(--quiet);padding:.5rem 0}.preview-strip a{padding:.45rem 0;color:var(--foam);text-decoration:none}.preview-strip span{text-align:center}.log-hero{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;min-height:240px;padding:clamp(1.1rem,4vw,2.1rem);background:#173744;overflow:hidden;border:1px solid #53696a;border-radius:11px;color:var(--white)}.log-hero:before,.log-hero:after{content:"";position:absolute;inset:0;z-index:-1}.log-hero:before{background:var(--page-art) center/cover no-repeat}.log-hero:after{background:linear-gradient(90deg,#091a24ee,#091a2455 64%,#091a2422),linear-gradient(0deg,#091a24ec,transparent 70%)}.log-hero>p{margin:0;color:var(--foam);font:800 .85rem/1.2 system-ui;letter-spacing:.14em;text-transform:uppercase}.log-hero.gold>p{color:var(--gold)}.log-hero.sky>p{color:#bce9fa}.log-title{margin:.16em 0;font:700 clamp(2.4rem,8vw,5.25rem)/.97 Georgia,serif;letter-spacing:-.05em;text-wrap:balance}.log-hero>span{font:500 1rem/1.47 system-ui;color:#fff4db;max-width:45ch}
+.full-nav{display:flex;overflow-x:auto;gap:.42rem;padding:.65rem .16rem .75rem;scrollbar-width:thin;scroll-snap-type:x proximity}.full-nav>a{flex:none;scroll-snap-align:start;display:inline-flex;align-items:center;min-height:44px;padding:.42rem .75rem;border:1px solid var(--line);border-radius:5px;background:#102936;color:#d4e5e1;text-decoration:none;font:750 .9rem/1.2 system-ui}.full-nav>a:hover,.full-nav>[aria-current="page"]{color:#152931;background:var(--gold);border-color:var(--gold)}.preview-note{max-width:980px;margin:.65rem auto 0;padding:.6rem 1rem;border-left:3px solid #d5ab71;background:#192f3b;color:var(--white);font:600 .94rem/1.45 system-ui}.preview-note a{color:var(--gold);text-decoration:underline}
+body :is(.app,.page,.shell):not(.cockpit){color:var(--white)!important;background:transparent!important}
+body :is(.app,.page):not(.cockpit){max-width:min(980px,100%)}
+body :is(.head,header.brand,.top,.hud,nav.bottom){background:#0e2b3a!important;color:var(--white)!important;border-color:var(--line)!important}
+body :is(.head,header.brand,.top,.hud,nav.bottom) :is(a,small,span,b,strong){color:inherit!important}
+body nav.bottom{box-shadow:0 -4px 20px #0006!important}
+body :is(.card,.panel,.boat,.status,.summary,.activity,.project,.labcard,.collect,.live,.retention,.weeklyDock,.rankProgress,.guideSteps,.first-help,.contractObjective,.profile,.alert,.pstats,.chatPanel,.effectGrid,.econ,.balance,.list,.jobsHead,.services,.cta,.lab,.reco,.row,.pod,.xp,.stat,.goal,.research,[id="academyProgressCard"],[id="saveWelcome"],[id="academyWelcome"]){background:var(--panel)!important;color:var(--white)!important;border-color:var(--line)!important;box-shadow:none!important}
+body :is(.card,.panel,.boat,.status,.activity,.project,.live,.alert,.contractObjective,.profile,.labcard,.hero,.rankProgress,.xp,.row,.pod) :is(h1,h2,h3,h4,b,strong,small,p,label,li,dt,dd,summary){color:inherit!important}
+body :is(.head,.hud,.card,.panel,.status,.activity,.project,.boat,.summary,.tabs,.contractFilters,.first-help) :is(a,button):not([disabled]){color:var(--foam)!important}
+body :is(.head,.hud,.card,.panel,.status,.activity,.project,.boat,.summary,.tabs,.contractFilters,.first-help) :is(a,button):is(.on,.active,.gold,.primary,.play){background:#e2c283!important;color:#182a34!important;border-color:#e2c283!important}
+body :is(.card,.panel,.activity,.project,.tabs,.contractFilters) :is(button,input,select,textarea):not([disabled]){border-color:#62848a!important}
+body :is(.head,.hud,.card,.panel,.activity,.project,.tabs,.contractFilters) :is(button,select):not([disabled]):not(.gold,.primary,.on,.active,.play){background:#1b3b48!important}
+body :is(a,button,input,select,textarea,summary):focus-visible{outline:3px solid #ffdc9b!important;outline-offset:3px}
+body :is(.head,.card,.panel,.activity,.project,.boat,.summary) :is(input,textarea){background:#0d2430!important;color:var(--white)!important}
+body :is(.title,.sectionhead,.sec-h) :is(h1,h2,h3){font-family:Georgia,serif!important;letter-spacing:-.02em}
+body .full-nav a,body .preview-strip a{position:relative;z-index:1}
+.bridge-exit{position:fixed;left:.55rem;bottom:max(73px,env(safe-area-inset-bottom));z-index:8;padding:.5rem .7rem;border:1px solid #65a69b;border-radius:5px;background:#0d2f3c;color:#b8f1db;font:750 .875rem system-ui;text-decoration:none}
+@media(max-width:540px){.preview-strip{font-size:.77rem}.preview-strip span{order:3;flex:0 0 100%;text-align:left}.log-hero{min-height:185px}.full-nav{padding-block:.43rem}.log-hero:after{background:linear-gradient(0deg,#091a24ff,#091a2466 82%)}.preview-note{margin-inline:12px}.app,.page,.shell{overflow-wrap:anywhere}}
+/* The cockpit remains edge-to-edge; use larger, legible controls in the rest of the game. */
+body:has(.preview-strip) .hud :is(label,small){font-size:.72rem!important;letter-spacing:.045em}
+body:has(.preview-strip) .hud :is(strong,b){font-size:clamp(.95rem,2vw,1.1rem)!important}
+body:has(.preview-strip) nav.bottom a{font-size:.68rem!important;line-height:1.15!important;min-height:44px}
+body:has(.preview-strip) .tabs button{font-size:.88rem!important}
+body:has(.preview-strip) :is(.boat,.mission,.activity,.project) :is(.type,.metric,.state,.meta,.tags,.kind){color:var(--quiet)!important;font-size:.81rem!important}
+body:has(.preview-strip) :is(.boat,.mission,.activity,.project) h3{line-height:1.15;font-size:clamp(1.13rem,2.4vw,1.42rem)!important}
+body:has(.preview-strip) :is(.notice,.muted,.empty,.help,.first-help,.note,.meta){color:var(--quiet)!important}
+body:has(.preview-strip) :is(.empty,.note,.first-help){background:var(--panel-hi)!important;border-color:var(--line)!important}
+body:has(.preview-strip) .app:has(.boat) .hero{border-radius:0 0 7px 7px}
+body:has(.preview-strip) [hidden]{display:none!important}
+@media(min-width:840px){.full-nav{flex-wrap:wrap;overflow-x:visible}}
+@media(max-width:540px){body:has(.preview-strip) nav.bottom a{font-size:.62rem!important}.full-nav>a{font-size:.82rem}}

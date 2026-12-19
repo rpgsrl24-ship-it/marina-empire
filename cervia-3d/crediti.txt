@@ -1,0 +1,4 @@
+Marina Empire · Cervia al timone
+Scena originale e stilizzata; non è una carta nautica.
+Flybridge Yacht, 3DAssets.dev (CC0 1.0): https://3dassets.dev/assets/transport-collection-hd-flybridge-yacht-0ead6003
+Three.js, GLTFLoader e BufferGeometryUtils: licenza MIT nel file THREE-LICENSE.txt.
