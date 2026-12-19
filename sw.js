@@ -35,6 +35,8 @@ const CORE=[
  "./marketplace-mobile.html?v=20261110-market13",
  "./manifest.webmanifest",
  "./app-icon.svg",
+ "./visual-2026/gioco.css?v=20261219-1",
+ "./visual-2026/interni.css?v=20261219-1",
  "./local-save-context.js",
  "./player-tracker-v2.js?v=20261126-tracker5",
  "./docking-ranking.html?v=20261125-cup1",

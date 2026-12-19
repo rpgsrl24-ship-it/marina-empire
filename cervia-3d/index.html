@@ -1,0 +1,89 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#142a37"><title>Marina Empire | Cervia al timone</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#162b37;color:#f7fbfa;font:14px system-ui,sans-serif}canvas#sea{position:absolute;width:100%;height:100%;display:block}
+header{position:absolute;top:max(14px,env(safe-area-inset-top));left:clamp(12px,3vw,34px);right:clamp(12px,3vw,34px);display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
+header div{padding:9px 14px;border:1px solid #e8fafa57;border-radius:12px;background:#102633e8;box-shadow:0 6px 22px #12263025}.brand{font-weight:850;font-size:12px;letter-spacing:.13em;color:#a6e9df}.name{font-size:clamp(19px,4vw,27px);font-weight:780;line-height:1.04;margin:4px 0}.subtitle{font-size:12px;color:#deebe7}
+header button{pointer-events:auto}.top-actions{display:flex;gap:6px;pointer-events:none}.topbutton[aria-pressed=true]{background:#a5f2d8;color:#112a30}#scene-label{letter-spacing:.1em;text-transform:uppercase;font-size:11px;color:#ffddad}body.esterno #dash{height:25%;min-height:94px;opacity:.97}body.esterno #hint{bottom:calc(max(25%,94px) + 6px)}body.esterno .wheel{width:min(100%,117px,23vh)}body.esterno #trim{opacity:.76}.gear button{white-space:nowrap}.topbutton{padding:9px 12px;border:1px solid #d6f7ee77;border-radius:10px;background:#102633eb}
+button{color:inherit;font:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible,[tabindex]:focus-visible{outline:3px solid #85f3df;outline-offset:3px}
+#dash{position:absolute;inset:auto 0 0;height:37%;min-height:196px;pointer-events:none}
+#trim{height:100%;width:100%;display:block}
+.controls{position:absolute;inset:12% 0 0;display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:center;max-width:980px;margin:auto;padding:0 clamp(10px,4vw,48px) max(env(safe-area-inset-bottom),8px);gap:clamp(4px,2vw,24px)}
+.controls>*{pointer-events:auto}.instrument{background:#121c24;border:4px ridge #526067;border-radius:12px;color:#9af7df;text-align:center;padding:8px 4px;box-shadow:0 4px 12px #080f13,inset 0 0 21px #1c60634a;align-self:start;margin-top:3px;font-variant-numeric:tabular-nums}.instrument small{display:block;color:#a5c4c6;font-weight:650;font-size:10px;letter-spacing:.11em}.instrument b{display:block;font-size:clamp(16px,3vw,29px);line-height:1.1;margin:4px}.instrument span{font-size:11px;color:#d4ede4}
+.wheel{align-self:start;justify-self:center;cursor:grab;touch-action:none;width:min(100%,165px,27vh);aspect-ratio:1;position:relative;user-select:none;filter:drop-shadow(0 10px 8px #000b)}#rim{width:100%;height:100%;transform:rotate(var(--turn,0deg))}
+.gear{text-align:center;align-self:start;background:linear-gradient(112deg,#4a5357,#252c32 30%,#171e23);border:1px solid #ffffff3d;border-radius:13px;padding:5px;max-width:145px;width:100%;justify-self:end;box-shadow:0 6px 13px #0008}
+.gear button{width:100%;min-height:38px;padding:3px 4px;border:1px solid transparent;border-radius:7px;background:transparent;font-size:11px;font-weight:800;letter-spacing:.025em}.gear button[aria-pressed=true]{background:#a5f2d8;color:#112a30;border-color:#defaed}
+#hint{position:absolute;bottom:calc(37% + 9px);left:50%;transform:translateX(-50%);width:max-content;max-width:92vw;text-align:center;background:#132b38e8;padding:8px 12px;border:1px solid #dbfbef55;border-radius:10px;color:#f8fffb;font-weight:650;pointer-events:none}
+#dialog{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(90%,330px);text-align:center;background:#0e2634f7;border:1px solid #b5efe5;border-radius:16px;padding:20px;box-shadow:0 15px 40px #0e253cb5}#dialog button{background:#b4f4dd;color:#122b36;border:0;border-radius:8px;padding:10px 16px;font-weight:750}#dialog strong{font-size:23px}
+#unsupported{position:absolute;left:8%;right:8%;top:34%;z-index:5;padding:20px;background:#112c37;border-radius:14px} [hidden]{display:none!important}
+@media(max-height:540px){#dash{height:34%;min-height:110px}.controls{inset:9% 0 0}.wheel{width:min(110px,29vh)}#hint{bottom:calc(max(34%,110px) + 6px);padding:4px 9px;font-size:12px}.gear button{min-height:33px}.gear{padding:2px}.instrument{padding:3px}.name{font-size:19px}}
+@media(max-width:450px){header{left:10px;right:10px;gap:5px}header div{padding:7px 9px}.topbutton{padding:8px}.subtitle{font-size:11px}}
+.missions{position:absolute;top:max(108px,calc(env(safe-area-inset-top) + 97px));left:clamp(12px,3vw,34px);display:flex;gap:6px;max-width:95vw}.missions button{padding:7px 10px;background:#102633e8;border:1px solid #d6f7ee77;border-radius:8px;font-weight:650}.missions button[aria-pressed=true]{color:#102633;background:#a5f2d8}.mission-info{color:#d8f1ec;font-size:12px;min-height:1em}.note{font-size:13px;color:#c2dcd4}.result-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}.result-actions button{min-height:40px}.result-actions button#next{background:#ffdfaa}
+@media(max-height:500px){.missions{top:max(85px,calc(env(safe-area-inset-top) + 76px));gap:4px}.missions button{padding:6px 8px;font-size:12px}}
+#rotate-cue{display:none}
+/* Fit the complete control stack when phone browser chrome shortens the viewport. */
+html,body{height:100%;height:100dvh}
+:root{--control-safe:max(env(safe-area-inset-bottom),8px)}
+@media(max-height:540px){
+ #dash,body.esterno #dash{height:34%;min-height:calc(118px + var(--control-safe))}
+ .controls{inset:0 max(env(safe-area-inset-right),0px) 0 max(env(safe-area-inset-left),0px);padding-bottom:var(--control-safe)}
+ #hint,body.esterno #hint{bottom:calc(max(34%,118px + var(--control-safe)) + 6px)}
+ .gear button{min-height:36px}.instrument{margin-top:0}
+ .wheel,body.esterno .wheel{width:min(100%,108px,25vh)}
+}
+@media(max-width:500px) and (orientation:portrait){
+ #rotate-cue{display:block;color:#ffdfaa;font-size:11px;margin:2px 0 0}
+}
+@media(max-width:450px){.top-actions{flex-wrap:wrap;justify-content:end;max-width:160px}.top-actions button{min-height:33px}.missions{flex-wrap:wrap;max-width:calc(100% - 24px)}.missions button{padding:6px 7px;font-size:12px}}
+
+#stern-map{position:absolute;top:97px;right:max(12px,env(safe-area-inset-right));width:146px;padding:5px 7px 4px;border:1px solid #cefdf088;border-radius:10px;background:#102633e8;text-align:center;pointer-events:none}
+#stern-map svg{display:block;width:100%;height:auto}#stern-map span{font-size:10px;letter-spacing:.07em;color:#d4ede4;font-weight:700}
+body.poppa #hint{max-width:min(91vw,460px)}body.poppa .mission-info{color:#ffdc9d;font-weight:700;line-height:1.2}
+@media(max-height:460px){#stern-map{top:58px;width:119px}body.poppa.esterno #dash{height:30%}body.poppa.esterno #hint{width:1px;height:1px;overflow:hidden;padding:0;border:0;clip-path:inset(50%);white-space:nowrap}}
+@media(max-width:500px) and (orientation:portrait){#stern-map{top:max(176px,calc(env(safe-area-inset-top) + 165px));width:114px}.missions{top:max(132px,calc(env(safe-area-inset-top) + 120px))}}
+.scorecard{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:10px 0}.scorecard>div{background:#1b3d4b;border-radius:8px;padding:7px 3px}.scorecard dt,.score-rule{color:#c3e1dc;font-size:12px}.scorecard dd{font-size:21px;color:#a6f5da;font-weight:800;margin:3px 0 0}.score-rule{margin:8px 0}#dialog{max-height:calc(100% - 16px);overflow:auto;top:50%}#result{margin:7px 0;font-size:13px}
+@media(max-height:350px){#dialog{padding:10px}#dialog strong{font-size:20px}.scorecard{margin:5px 0}.scorecard>div{padding:4px 3px}.scorecard dd{font-size:17px}.score-rule,#personal-best{margin:5px 0}}
+
+#tour{position:absolute;z-index:4;inset:0;display:grid;align-items:end;justify-items:start;padding:max(12px,env(safe-area-inset-top)) max(15px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(15px,env(safe-area-inset-left));background:linear-gradient(90deg,#0b2433e8,transparent 83%),linear-gradient(0deg,#071d2de8,transparent 64%);overflow:auto}
+.tour-card{max-width:570px;padding:clamp(10px,4vw,36px);align-self:end;color:#fbf5dc}.tour-kicker{color:#91f0d7;font-weight:800;letter-spacing:.14em}.tour-card h1{font-size:clamp(2rem,7vw,5.2rem);line-height:.96;font-weight:850;margin:10px 0 12px}.tour-card p{max-width:40ch;line-height:1.4;margin:0 0 12px}
+.tour-actions{display:flex;flex-wrap:wrap;gap:8px}.tour-actions button{min-height:44px;background:#a5f2d8;color:#112a30;border:0;border-radius:8px;padding:8px 14px;font-weight:770}.tour-actions button+button{background:#102633e8;border:1px solid #d6f7ee77;color:#fff4d8}
+.tour-progress{font-size:13px;font-weight:700;color:#ffdfaa}.tour-copy{font-size:15px}.tour-card h1 span{display:block;color:#ffdfaa}
+@media(max-height:420px){.tour-card{padding:4px 8px}.tour-card h1{font-size:clamp(25px,6vw,46px);margin:7px 0}.tour-card p{margin-bottom:8px}}
+.site-return{display:inline-flex;align-items:center;min-height:44px;color:#fcdfa6;font-size:14px;font-weight:750;text-underline-offset:.2em}.site-return:focus-visible{outline:2px solid white}
+</style></head>
+<body><section id="tour" role="dialog" aria-modal="true" aria-labelledby="tour-title" hidden><div class="tour-card"><div class="tour-kicker">MARINA EMPIRE · PORTO CANALE</div><h1 id="tour-title">Cervia <span>al timone</span></h1><p class="tour-copy">Prendi il timone al tramonto. Tre prove, dal primo attracco alla manovra di poppa.</p><p id="tour-progress" class="tour-progress"></p><div class="tour-actions"><button type="button" id="start-tour">Inizia dal porto calmo</button><button type="button" id="free-tour">Scegli una prova</button></div></div></section><canvas id="sea" aria-label="Vista tridimensionale dal timone verso il porto di Cervia"></canvas>
+<header><div><a class="site-return" href="../missions-mobile.html" aria-label="Torna alle missioni di Marina Empire">Missioni</a><div style="background:none;border:0;padding:0;box-shadow:none" class="name">Cervia al timone</div><span id="scene-label">Porto canale · Tramonto</span><p id="rotate-cue" class="rotate-cue">Ruota per una vista più ampia</p></div><nav class="top-actions" aria-label="Comandi della scena"><button id="camera" class="topbutton" type="button" aria-pressed="false">Vista esterna</button><button id="open-tour" class="topbutton" type="button">Menu</button><button id="restart" class="topbutton" type="button">Ricomincia</button></nav></header>
+<nav class="missions" aria-label="Scegli la missione"><button type="button" data-mission="0" aria-pressed="true">1. Porto calmo</button><button type="button" data-mission="1" aria-pressed="false">2. Vento al traverso</button><button type="button" data-mission="2" aria-pressed="false">3. Di poppa</button></nav><div id="hint" role="status">Porta lo yacht al posto verde. Metti in folle per fermarlo.</div>
+<div id="stern-map" hidden aria-hidden="true">
+<svg viewBox="0 0 124 76">
+<rect x="1" y="2" width="122" height="72" rx="8" fill="#184557"/>
+<path d="M108 3H121V73H108Z" fill="#b79a72"/>
+<path d="M73 19H110V24H73ZM73 51H110V56H73Z" fill="#b79a72"/>
+<rect x="75" y="24" width="33" height="27" fill="#80f2bd26"/>
+<path d="M49 37H103" stroke="#9ef7c9" stroke-dasharray="3 4" opacity=".8"/>
+<circle cx="75" cy="24" r="2" fill="#9ef7c9"/><circle cx="75" cy="51" r="2" fill="#9ef7c9"/>
+<g id="map-yacht"><path d="M-8 -4H3L9 0L3 4H-8Z" fill="#fff1cd" stroke="#102633" stroke-width="1"/><path d="M-8 -3V3" stroke="#ffb57d" stroke-width="2"/></g>
+</svg><span>POSTO 18 · VISTA DALL’ALTO</span></div>
+<div id="dash">
+<svg id="trim" viewBox="0 0 1000 340" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="fib" x2="0" y2="1"><stop stop-color="#ebe9df"/><stop offset=".23" stop-color="#afbdc0"/><stop offset=".50" stop-color="#52656e"/><stop offset="1" stop-color="#212c36"/></linearGradient><linearGradient id="panel" x2=".17" y2="1"><stop stop-color="#5a676c"/><stop offset=".22" stop-color="#273742"/><stop offset=".9" stop-color="#101c29"/></linearGradient><pattern id="texture" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 1H7M0 5H7" stroke="#92a5a9" opacity=".11"/></pattern></defs>
+<path d="M0 113Q141 53 302 34Q470 1 677 30Q849 47 1000 112V340H0Z" fill="url(#fib)"/>
+<path d="M0 117Q146 62 302 41Q485 9 686 37Q860 56 1000 117" fill="none" stroke="#fff9e8" stroke-opacity=".72" stroke-width="4"/>
+<path d="M0 179Q148 102 303 79Q480 54 690 76Q853 104 1000 176V340H0Z" fill="url(#panel)"/>
+<path d="M0 179Q148 102 303 79Q480 54 690 76Q853 104 1000 176V340H0Z" fill="url(#texture)"/>
+<path d="M0 313Q235 215 500 254T1000 313V340H0Z" fill="#19242b" stroke="#607078" stroke-opacity=".36"/>
+</svg><div class="controls">
+<div class="instrument"><small>VELOCITÀ</small><b id="speed">0,0 kn</b><span id="distance">Posto a 43 m</span><div class="mission-info" id="wind"></div></div>
+<div class="wheel" id="wheel" tabindex="0" role="slider" aria-label="Timone. Trascina orizzontalmente o usa le frecce" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0">
+<svg id="rim" viewBox="0 0 140 140"><defs><linearGradient id="steel" x2="1" y2="1"><stop stop-color="#edf0ee"/><stop offset=".33" stop-color="#808e95"/><stop offset=".63" stop-color="#2b3841"/><stop offset="1" stop-color="#a7b3b3"/></linearGradient></defs>
+<circle cx="70" cy="70" r="59" stroke="#0e151b" fill="none" stroke-width="15"/>
+<circle cx="70" cy="70" r="59" stroke="#596571" fill="none" stroke-width="8"/>
+<circle cx="70" cy="70" r="62" stroke="#b8c2c7" fill="none" stroke-width="1.5" opacity=".65"/>
+<path d="M62 65L63 12H76L77 65l36 43-9 10L69 81 30 117l-9-10Z" fill="url(#steel)" stroke="#0b141a" stroke-width="2"/>
+<circle cx="70" cy="70" r="17" fill="#12242d" stroke="#a9b5b4" stroke-width="2"/><path d="M60 74q5-6 10-2t10-2" fill="none" stroke="#9cead9" stroke-width="2"/>
+<path d="M69 4v13" stroke="#e9b46b" stroke-width="4" stroke-linecap="round"/>
+</svg></div>
+<div class="gear" aria-label="Manetta"><button data-gear="1" type="button" aria-pressed="false">AVANTI</button><button data-gear="0" type="button" aria-pressed="true">FOLLE</button><button data-gear="-1" type="button" aria-pressed="false">INDIETRO</button></div>
+</div></div>
+<div id="dialog" role="dialog" aria-modal="true" aria-labelledby="outcome" hidden><strong id="outcome">Ormeggio riuscito</strong><p id="result"></p><dl class="scorecard"><div><dt>Contatti</dt><dd id="result-contacts"></dd></div><div><dt>Precisione</dt><dd id="result-precision"></dd></div><div><dt>Tempo</dt><dd id="result-time"></dd></div></dl><p class="score-rule">Prima meno contatti, poi precisione, infine tempo.</p><p id="personal-best" class="note"></p><p id="tour-outcome" class="tour-progress" hidden></p><div class="result-actions"><button id="replay" type="button">Riprova l’ormeggio</button><button id="next" type="button">Prova col vento</button></div></div>
+<div id="unsupported" hidden><strong>La scena 3D non si apre su questo browser.</strong><p>Prova ad aprire questa pagina in Chrome, Safari o Edge aggiornato, fuori dall’anteprima della chat.</p></div>
+<script type="module" src="./game.mjs"></script>
+</body></html>
